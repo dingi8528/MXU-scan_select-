@@ -16,8 +16,6 @@ use axum::{
     routing::get,
     Json, Router,
 };
-#[cfg(not(debug_assertions))]
-use rust_embed::RustEmbed;
 use tower_http::cors::Any;
 use tower_http::cors::CorsLayer;
 
@@ -74,13 +72,6 @@ fn detect_local_ip() -> Option<String> {
 pub fn get_local_ip() -> Option<&'static str> {
     LOCAL_LAN_IP.get_or_init(detect_local_ip).as_deref()
 }
-
-/// 编译时嵌入的前端构建产物（../dist 目录）
-/// release 构建时由 beforeBuildCommand (`pnpm build`) 生成
-#[cfg(not(debug_assertions))]
-#[derive(RustEmbed)]
-#[folder = "../dist"]
-struct FrontendAssets;
 
 /// dev 构建中，Vite dev server 的地址（与 tauri.conf.json devUrl 保持一致）
 #[cfg(debug_assertions)]
@@ -144,37 +135,27 @@ fn mime_from_extension(ext: &str) -> &'static str {
     }
 }
 
+/// 使用桌面端的 Tauri 前端资源。资源解析器也负责 SPA 的 index.html 回退。
 #[cfg(not(debug_assertions))]
-fn guess_mime(path: &str) -> &'static str {
-    mime_from_extension(path.rsplit('.').next().unwrap_or(""))
-}
+async fn serve_embedded(app_handle: tauri::AppHandle, uri: axum::http::Uri) -> impl IntoResponse {
+    let resolver = app_handle.asset_resolver();
+    let Some(asset) = resolver.get(uri.path().to_owned()) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
 
-/// 从内嵌资源提供前端文件，支持 SPA 路由回退（未匹配路径返回 index.html）
-#[cfg(not(debug_assertions))]
-async fn serve_embedded(uri: axum::http::Uri) -> impl IntoResponse {
-    let path = uri.path().trim_start_matches('/');
-    let path = if path.is_empty() { "index.html" } else { path };
-
-    if let Some(file) = FrontendAssets::get(path) {
-        return (
-            StatusCode::OK,
-            [(header::CONTENT_TYPE, guess_mime(path))],
-            file.data.into_owned(),
-        )
-            .into_response();
-    }
-
-    // SPA fallback: 非文件路径一律返回 index.html，由前端路由接管
-    if let Some(file) = FrontendAssets::get("index.html") {
-        return (
-            StatusCode::OK,
-            [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
-            file.data.into_owned(),
-        )
-            .into_response();
-    }
-
-    StatusCode::NOT_FOUND.into_response()
+    let content_type = match asset.mime_type.as_str() {
+        "text/html" => "text/html; charset=utf-8",
+        // Tauri uses the .svg extension even when the requested file fell back to index.html.
+        "image/svg+xml"
+            if resolver
+                .get("index.html".into())
+                .is_some_and(|index| index.bytes == asset.bytes) =>
+        {
+            "text/html; charset=utf-8"
+        }
+        mime_type => mime_type,
+    };
+    ([(header::CONTENT_TYPE, content_type)], asset.bytes).into_response()
 }
 
 /// axum 应用共享状态
@@ -200,7 +181,7 @@ pub async fn start_web_server(
     let state = WebState {
         app_config,
         maa_state,
-        app_handle,
+        app_handle: app_handle.clone(),
         ws_broadcast,
     };
 
@@ -351,8 +332,8 @@ pub async fn start_web_server(
                     )),
             );
         } else {
-            log::info!("Web server: serving embedded frontend assets");
-            app = app.fallback(serve_embedded);
+            log::info!("Web server: serving Tauri's embedded frontend assets");
+            app = app.fallback(move |uri| serve_embedded(app_handle, uri));
         }
     }
 

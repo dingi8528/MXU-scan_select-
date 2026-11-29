@@ -50,7 +50,6 @@ os_info = "3"
 urlencoding = "2.1"
 shell-words = "1.1.1"
 maa-framework = { version = "1.27.0", features = ["dynamic"] }
-rust-embed = "8"
 clap = { version = "4", features = ["derive"] }
 glob = "0.3"
 # 匿名遥测（数据埋点）
