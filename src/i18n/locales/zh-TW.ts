@@ -64,6 +64,9 @@ export default {
     deepseekScene: '白飯潛航艙',
     naiwaScene: '奶蛙的池塘',
     bbDubaiCharacterTitle: '月之管理 AI',
+    battleEditorShortcut: '編隊與戰鬥編輯器',
+    battleEditorOpenFailed:
+      '無法啟動編隊與戰鬥編輯器。請在 MaaFGO 目錄雙擊「打开编队编辑器.cmd」重試。',
     bbDubaiDialogue: {
       trigger: '和 BB 親對話',
       idle: [

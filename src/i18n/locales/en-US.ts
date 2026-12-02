@@ -71,6 +71,9 @@ export default {
     deepseekScene: 'The rice submarine',
     naiwaScene: 'Naiwa’s pond',
     bbDubaiCharacterTitle: 'Lunar Management AI',
+    battleEditorShortcut: 'Team & Battle Editor',
+    battleEditorOpenFailed:
+      'Could not launch the editor. Double-click 打开编队编辑器.cmd in the MaaFGO folder to retry.',
     bbDubaiDialogue: {
       trigger: 'Talk to BB',
       idle: [

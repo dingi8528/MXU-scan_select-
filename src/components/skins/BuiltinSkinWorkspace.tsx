@@ -5,6 +5,7 @@ import { Compass, ListTodo, MoonStar, Route, Sprout, Waves } from 'lucide-react'
 import { useAppStore } from '@/stores/appStore';
 import { isLunarSkin, lunarSkinNames } from '@/skins/types';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { isTauri } from '@/utils/paths';
 import { TabBar } from '@/components/TabBar';
 import { TaskList } from '@/components/TaskList';
 import { Toolbar } from '@/components/Toolbar';
@@ -13,6 +14,7 @@ import { ConnectionPanel } from '@/components/ConnectionPanel';
 import { ScreenshotPanel } from '@/components/ScreenshotPanel';
 import { LogsPanel } from '@/components/LogsPanel';
 import { BuiltinSkinCompanion } from './BuiltinSkinCompanion';
+import { BbDubaiEditorShortcut } from './BbDubaiEditorShortcut';
 import { getSkinTaskState } from './state';
 import './workspace-base.css';
 import './workspace-ocean.css';
@@ -34,14 +36,19 @@ export function BuiltinSkinWorkspace({
 }) {
   const { t } = useTranslation();
   const mobile = useIsMobile();
-  const { skinId, instance, status, instrumentsExpanded } = useAppStore(
+  const { skinId, instance, status, instrumentsExpanded, hasBattleEditor } = useAppStore(
     useShallow((state) => ({
       skinId: state.skinId,
       instrumentsExpanded: state.sidePanelExpanded,
       instance: state.instances.find((entry) => entry.id === state.activeInstanceId),
       status: state.activeInstanceId ? state.instanceTaskStatus[state.activeInstanceId] : null,
+      hasBattleEditor:
+        state.backendOS === 'windows' &&
+        state.projectInterface?.name === 'MaaFgo' &&
+        state.projectInterface.task.some((task) => task.name === '打开编队与战斗编辑器'),
     })),
   );
+  const showBattleEditor = skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri();
   const ocean = skinId === 'deepseek';
   const lunar = isLunarSkin(skinId);
   const resizable = lunar && !mobile;
@@ -49,6 +56,12 @@ export function BuiltinSkinWorkspace({
   const taskState = getSkinTaskState(!!instance?.isRunning, status);
   const enabled =
     instance?.selectedTasks.filter((task) => task.enabled || task.runOnce).length ?? 0;
+  const statusBadge = (
+    <div className="scene-status" data-task-state={taskState} role="status" aria-live="polite">
+      <span aria-hidden="true" />
+      {t(`skin.state.${taskState}`)}
+    </div>
+  );
   const monitor = (
     <div className="scene-monitor">
       <ScreenshotPanel />
@@ -146,10 +159,14 @@ export function BuiltinSkinWorkspace({
         <h1>
           {t(lunar ? lunarSkinNames[skinId] : ocean ? 'skin.deepseekScene' : 'skin.naiwaScene')}
         </h1>
-        <div className="scene-status" data-task-state={taskState} role="status" aria-live="polite">
-          <span aria-hidden="true" />
-          {t(`skin.state.${taskState}`)}
-        </div>
+        {showBattleEditor ? (
+          <div className="bb-dubai-heading-actions">
+            {statusBadge}
+            <BbDubaiEditorShortcut />
+          </div>
+        ) : (
+          statusBadge
+        )}
         {lunar && <BuiltinSkinCompanion />}
       </header>
       <nav className="scene-navigation" aria-label={t('skin.instances')}>

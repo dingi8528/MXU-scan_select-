@@ -113,6 +113,64 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
   color: currentColor;
 }
 
+.bb-dubai-heading-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 58%;
+}
+
+.bb-dubai-heading-actions .scene-status {
+  flex: none;
+  max-width: none;
+  white-space: nowrap;
+}
+
+.bb-dubai-editor-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--bb-gold);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--bb-hero-ink);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.bb-dubai-editor-shortcut:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+.bb-dubai-editor-shortcut:focus-visible {
+  outline: 2px solid var(--bb-hero-ink);
+  outline-offset: 2px;
+}
+
+.bb-dubai-editor-shortcut:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.bb-dubai-editor-shortcut svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.bb-dubai-editor-shortcut span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .skin-shell[data-mxu-skin='bb-dubai-purple'] .scene-status[data-task-state='success'] {
   color: var(--bb-success-ink);
 }

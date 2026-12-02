@@ -65,6 +65,9 @@ export default {
     deepseekScene: '흰쌀밥 잠수정',
     naiwaScene: '나이와의 연못',
     bbDubaiCharacterTitle: '달의 관리 AI',
+    battleEditorShortcut: '편성 및 전투 편집기',
+    battleEditorOpenFailed:
+      '편집기를 시작하지 못했습니다. MaaFGO 폴더에서 打开编队编辑器.cmd를 두 번 클릭해 다시 시도하세요.',
     bbDubaiDialogue: {
       trigger: 'BB와 대화하기',
       idle: [
