@@ -66,6 +66,9 @@ export default {
     deepseekScene: '白ごはん潜航艇',
     naiwaScene: '奶蛙の池',
     bbDubaiCharacterTitle: '月の管理AI',
+    battleEditorShortcut: '編成・戦闘エディター',
+    battleEditorOpenFailed:
+      'エディターを起動できませんでした。MaaFGO フォルダー内の「打开编队编辑器.cmd」をダブルクリックして再試行してください。',
     bbDubaiDialogue: {
       trigger: 'BBと話す',
       idle: [
