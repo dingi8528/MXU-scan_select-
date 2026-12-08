@@ -16,21 +16,27 @@ import { useAppStore } from '@/stores/appStore';
 import { getAccentInfoList, type AccentColor, type CustomAccent } from '@/themes';
 import { SortableAccentTile } from './SortableAccentTile';
 import { isTauri } from '@/utils/windowUtils';
-import { builtinSkinIds, lunarSkinNames, type BuiltinSkinId } from '@/skins/types';
+import {
+  BUILTIN_SKIN_IDS,
+  isLunarSkin,
+  SKIN_LABEL_KEYS,
+  type BuiltinSkinId,
+} from '@/skins/types';
 import { BuiltinSkinCompanion } from '@/components/skins/BuiltinSkinCompanion';
 import deepseekThumbnail from '@/assets/skins/deepseek.png';
-import naiwaThumbnail from '@/assets/skins/naiwa-calm.png';
+import naiwaThumbnail from '@/assets/skins/naiwa-idle.webp';
+import gugugagaThumbnail from '@/assets/skins/gugugaga-idle.webp';
 import bbDubaiThumbnail from '@/assets/skins/bb-dubai-portrait.webp';
 import bbDubaiTrialThumbnail from '@/assets/skins/bb-dubai-trial-portrait.webp';
 import deepseekLicense from '@/assets/skins/LICENSE.deepseek.txt?raw';
 import '@/components/skins/choices.css';
 
-const skinChoices: Record<BuiltinSkinId, { label: string; thumbnail?: string }> = {
-  default: { label: 'settings.skinDefault' },
-  deepseek: { label: 'settings.skinDeepseek', thumbnail: deepseekThumbnail },
-  naiwa: { label: 'settings.skinNaiwa', thumbnail: naiwaThumbnail },
-  'bb-dubai': { label: lunarSkinNames['bb-dubai'], thumbnail: bbDubaiThumbnail },
-  'bb-dubai-purple': { label: lunarSkinNames['bb-dubai-purple'], thumbnail: bbDubaiTrialThumbnail },
+const SKIN_THUMBNAILS: Partial<Record<BuiltinSkinId, string>> = {
+  deepseek: deepseekThumbnail,
+  naiwa: naiwaThumbnail,
+  gugugaga: gugugagaThumbnail,
+  'bb-dubai': bbDubaiThumbnail,
+  'bb-dubai-purple': bbDubaiTrialThumbnail,
 };
 
 interface AppearanceSectionProps {
@@ -174,9 +180,9 @@ export function AppearanceSection({
           role="group"
           aria-labelledby="settings-skin-label"
           aria-describedby="settings-skin-hint"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
         >
-          {builtinSkinIds.map((id) => (
+          {BUILTIN_SKIN_IDS.map((id) => (
             <button
               key={id}
               type="button"
@@ -200,13 +206,13 @@ export function AppearanceSection({
                   <i />
                   <i />
                 </span>
-                {skinChoices[id].thumbnail && (
+                {id === 'gugugaga' && (
                   <span className="skin-choice-preview__hero">
                     <span>
                       <i />
                       <i />
                     </span>
-                    <img src={skinChoices[id].thumbnail} alt="" draggable={false} />
+                    <img src={SKIN_THUMBNAILS[id]} alt="" draggable={false} />
                   </span>
                 )}
                 <span className="skin-choice-preview__workspace">
@@ -214,6 +220,14 @@ export function AppearanceSection({
                     <span className="skin-choice-preview__row" />
                     <span className="skin-choice-preview__row" />
                     <span className="skin-choice-preview__row" />
+                    {(id === 'deepseek' || id === 'naiwa' || isLunarSkin(id)) && (
+                      <img
+                        className="skin-choice-preview__sticker"
+                        src={SKIN_THUMBNAILS[id]}
+                        alt=""
+                        draggable={false}
+                      />
+                    )}
                     <span className="skin-choice-preview__toolbar">
                       <i />
                     </span>
@@ -225,7 +239,7 @@ export function AppearanceSection({
                   </span>
                 </span>
               </span>
-              <span className="text-center">{t(skinChoices[id].label)}</span>
+              <span className="text-center">{t(SKIN_LABEL_KEYS[id])}</span>
             </button>
           ))}
         </div>

@@ -143,6 +143,7 @@ export const CONTROLLER_TYPES = [
   'Linux',
   'PlayCover',
   'Gamepad',
+  'Custom',
 ] as const;
 
 export type ControllerType = (typeof CONTROLLER_TYPES)[number];
@@ -176,6 +177,7 @@ export interface ControllerItem extends ControllerDisplayOptions {
   linux?: LinuxConfig;
   playcover?: PlayCoverConfig;
   gamepad?: GamepadConfig;
+  custom?: { library: string; config?: Record<string, unknown> };
 }
 
 export interface IOSConfig {
@@ -208,6 +210,7 @@ export interface MacOSConfig {
 }
 
 export interface LinuxConfig {
+  wlr_socket_path?: string;
   screencap?: string;
   input?: string;
   use_win32_vk_code?: boolean;
@@ -392,7 +395,7 @@ export interface SelectedTask {
   enabledByController?: Record<string, boolean>;
   optionValues: Record<string, OptionValue>;
   expanded: boolean;
-  /** 各选项的子选项折叠状态（optionKey → 是否折叠）；缺省 = 展开，向后兼容 */
+  /** 各选项的子选项折叠状态（optionKey → 是否折叠）。缺省时：顶层分组折叠、更深的子选项展开 */
   collapsedOptions?: Record<string, boolean>;
 }
 
@@ -422,12 +425,15 @@ export type OptionValue =
 
 // 保存的设备信息（运行时使用）
 export interface SavedDeviceInfo {
+  /** Let the Win32 pipeline select the window with BindTarget after connecting. */
+  deferredWin32Target?: boolean;
   adbDeviceName?: string;
   /** ADB 设备地址，用于优先恢复连接；旧配置仍可按名称匹配 */
   adbDeviceAddress?: string;
   windowName?: string;
   wlrSocketPath?: string;
   playcoverAddress?: string;
+  iosUdid?: string;
   /** Linux 控制器：gamescope display 号（gamescope-<n> 的 n，节点 id 会随会话变化，故存 display 号） */
   gamescopeDisplayNo?: number;
   /** Linux 控制器：uinput 输入的物理屏幕分辨率（宽/高） */

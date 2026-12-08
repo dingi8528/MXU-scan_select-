@@ -453,8 +453,7 @@ function getPlatformFlags(os: string) {
  */
 function getUnsupportedControllerTypes(os: string): Set<ControllerType> {
   const { isWindows, isMacOS, isLinux } = getPlatformFlags(os);
-  // 当前 Rust 绑定尚未提供 IOS 控制器，所有平台均暂不支持。
-  const unsupported = new Set<ControllerType>(['IOS']);
+  const unsupported = new Set<ControllerType>();
   // 非 Windows 系统不支持 Win32 和 Gamepad
   if (!isWindows) {
     unsupported.add('Win32');
@@ -550,9 +549,6 @@ export async function autoLoadInterface(): Promise<LoadResult> {
 
     // 过滤掉当前平台不支持的控制器（以后端 OS 为准，而非浏览器 OS）
     filterControllersByPlatform(pi, backendOS);
-
-    // scan_select: 由后端处理，调用 Tauri 命令获取扫描结果
-    await expandScanSelectViaTauri(pi);
 
     // scan_select: 由后端处理，调用 Tauri 命令获取扫描结果
     await expandScanSelectViaTauri(pi);

@@ -28,7 +28,7 @@ import type { AccentColor, CustomAccent } from '@/themes';
 import type { BuiltinSkinId } from '@/skins/types';
 
 /** 单个任务的运行状态 */
-export type TaskRunStatus = 'idle' | 'pending' | 'running' | 'succeeded' | 'failed';
+export type TaskRunStatus = 'idle' | 'pending' | 'running' | 'succeeded' | 'failed' | 'cancelled';
 
 /** 日志条目类型 */
 export type LogType = 'info' | 'success' | 'warning' | 'error' | 'agent' | 'focus';
@@ -37,6 +37,7 @@ export type LogType = 'info' | 'success' | 'warning' | 'error' | 'agent' | 'focu
 export interface LogEntry {
   id: string;
   timestamp: Date;
+  taskId?: number;
   type: LogType;
   message: string;
   /** 可选的富文本 HTML 内容（用于 focus 消息） */
@@ -214,6 +215,12 @@ export interface AppState {
   clearAllTaskRunOnce: (instanceId: string) => void;
   toggleTaskExpanded: (instanceId: string, taskId: string) => void;
   toggleOptionCollapsed: (instanceId: string, taskId: string, optionKey: string) => void;
+  setOptionCollapsed: (
+    instanceId: string,
+    taskId: string,
+    optionKey: string,
+    collapsed: boolean,
+  ) => void;
   setTaskOptionValue: (
     instanceId: string,
     taskId: string,
@@ -277,11 +284,16 @@ export interface AppState {
   instanceResourceLoaded: Record<string, boolean>;
   instanceCurrentTaskId: Record<string, number | null>;
   instanceTaskStatus: Record<string, TaskStatus | null>;
+  // 进行中的任务启动流程数（pretask、连接、加载资源等），此时 isRunning 尚未置位；
+  // 用计数而非布尔，避免同一实例的并发启动互相清除
+  instanceStarting: Record<string, number>;
 
   setInstanceConnectionStatus: (instanceId: string, status: ConnectionStatus) => void;
   setInstanceResourceLoaded: (instanceId: string, loaded: boolean) => void;
   setInstanceCurrentTaskId: (instanceId: string, taskId: number | null) => void;
   setInstanceTaskStatus: (instanceId: string, status: TaskStatus | null) => void;
+  beginInstanceStarting: (instanceId: string) => void;
+  endInstanceStarting: (instanceId: string) => void;
 
   // 选中的控制器和资源
   selectedController: Record<string, string>;

@@ -2,30 +2,60 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/stores/appStore';
-import { isLunarSkin, lunarSkinNames, type BuiltinSkinId, type LunarSkinId } from '@/skins/types';
-import bbDubaiPortrait from '@/assets/skins/bb-dubai-portrait.webp';
-import bbDubaiTrialPortrait from '@/assets/skins/bb-dubai-trial-portrait.webp';
-import bbDubaiIdleClip from '@/assets/skins/bb-dubai-idle.webm';
+import type { BuiltinSkinId } from '@/skins/types';
 import deepseekArt from '@/assets/skins/deepseek.png';
 import deepseekCalm from '@/assets/skins/deepseek-calm.png';
 import deepseekError from '@/assets/skins/deepseek-error.png';
 import deepseekClip from '@/assets/skins/deepseek-eat.mp4';
-import naiwaCalm from '@/assets/skins/naiwa-calm.png';
-import naiwaStill from '@/assets/skins/naiwa-still.webp';
+import naiwaCalm from '@/assets/skins/naiwa-idle.webp';
+import naiwaStill from '@/assets/skins/naiwa-grin.webp';
 import naiwaClip from '@/assets/skins/naiwa-laugh.mp4';
-import { BbDubaiDialogue } from './BbDubaiDialogue';
+import gugugagaIdle from '@/assets/skins/gugugaga-idle.webp';
+import gugugagaCheer from '@/assets/skins/gugugaga-cheer.webp';
+import gugugagaLaugh from '@/assets/skins/gugugaga-laugh.webp';
+import gugugagaSad from '@/assets/skins/gugugaga-sad.webp';
+import { isLunarSkin } from '@/skins/types';
+import { BbDubaiCompanion } from './BbDubaiCompanion';
 import { getSkinTaskState } from './state';
 import { useSkinMotion } from './useSkinMotion';
 import './skins.css';
 
 const INTERACTION_MS = 2400;
 
+const SKIN_LABEL_KEYS = {
+  deepseek: 'settings.skinDeepseek',
+  naiwa: 'settings.skinNaiwa',
+  gugugaga: 'settings.skinGugugaga',
+} as const;
+
+const INTERACTION_KEYS = {
+  deepseek: 'skin.feed',
+  naiwa: 'skin.poke',
+  gugugaga: 'skin.cheer',
+} as const;
+
+const GUGUGAGA_POSES = {
+  idle: gugugagaIdle,
+  running: gugugagaCheer,
+  success: gugugagaLaugh,
+  error: gugugagaSad,
+} as const;
+
 /** Trusted, bundled companions only. This is not a third-party skin renderer. */
 export function BuiltinSkinCompanion({ preview = false }: { preview?: boolean }) {
   const skinId = useAppStore((state) => state.skinId);
   const instanceId = useAppStore((state) => state.activeInstanceId);
   if (skinId === 'default') return null;
-  if (isLunarSkin(skinId)) return <BbDubaiPortrait skinId={skinId} preview={preview} />;
+  if (isLunarSkin(skinId)) {
+    return (
+      <BbDubaiCompanion
+        key={`${skinId}:${preview ? 'preview' : instanceId}`}
+        skinId={skinId}
+        preview={preview}
+      />
+    );
+  }
+  if (!preview && skinId === 'gugugaga') return null;
   return (
     <SkinScene
       key={`${skinId}:${preview ? 'preview' : instanceId}`}
@@ -35,90 +65,11 @@ export function BuiltinSkinCompanion({ preview = false }: { preview?: boolean })
   );
 }
 
-function BbDubaiPortrait({ skinId, preview }: { skinId: LunarSkinId; preview: boolean }) {
-  const { t } = useTranslation();
-
-  return (
-    <figure
-      className={preview ? 'bb-dubai-portrait bb-dubai-portrait--preview' : 'bb-dubai-portrait'}
-      data-builtin-skin={skinId}
-    >
-      {skinId === 'bb-dubai-purple' ? (
-        <BbDubaiPurpleArt interactive={!preview} />
-      ) : (
-        <img src={bbDubaiPortrait} alt="" draggable={false} />
-      )}
-      <figcaption>
-        {t(skinId === 'bb-dubai-purple' ? 'skin.bbDubaiCharacterTitle' : 'settings.skinBbDubai')}
-        {preview && <strong>{t(lunarSkinNames[skinId])}</strong>}
-      </figcaption>
-    </figure>
-  );
-}
-
-function BbDubaiPurpleArt({ interactive }: { interactive: boolean }) {
-  const motionEnabled = useAppStore(
-    (state) => state.skinBbDubaiAnimated && !state.skinReducedMotion,
-  );
-  const { systemReduced, pageVisible } = useSkinMotion();
-
-  return (
-    <>
-      {motionEnabled && !systemReduced && pageVisible ? (
-        <BbDubaiMotionLoop />
-      ) : (
-        <img src={bbDubaiTrialPortrait} alt="" draggable={false} />
-      )}
-      {interactive && <BbDubaiDialogue pageVisible={pageVisible} />}
-    </>
-  );
-}
-
-function BbDubaiMotionLoop() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [playback, setPlayback] = useState<'loading' | 'playing' | 'failed'>('loading');
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    let active = true;
-    video.muted = true;
-    video.play().catch(() => {
-      if (active) setPlayback('failed');
-    });
-    return () => {
-      active = false;
-      video.pause();
-    };
-  }, []);
-
-  return (
-    <>
-      <img src={bbDubaiTrialPortrait} alt="" draggable={false} hidden={playback === 'playing'} />
-      {playback !== 'failed' && (
-        <video
-          ref={videoRef}
-          src={bbDubaiIdleClip}
-          data-playing={playback === 'playing'}
-          onPlaying={() => setPlayback('playing')}
-          onPause={() => setPlayback((current) => (current === 'playing' ? 'loading' : current))}
-          onError={() => setPlayback('failed')}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
-      )}
-    </>
-  );
-}
-
 function SkinScene({
   skinId,
   preview,
 }: {
-  skinId: Extract<BuiltinSkinId, 'deepseek' | 'naiwa'>;
+  skinId: Exclude<BuiltinSkinId, 'default' | 'bb-dubai' | 'bb-dubai-purple'>;
   preview: boolean;
 }) {
   const { t } = useTranslation();
@@ -142,11 +93,12 @@ function SkinScene({
   const playbackRevision = useRef(0);
   const wantsPlayback = useRef(false);
   const interactionAllowed = taskState === 'idle' || taskState === 'running';
-  const hasInteraction = interacting && interactionAllowed;
+  const hasInteraction = interacting && interactionAllowed && pageVisible;
   const laughing = skinId === 'naiwa' && (hasInteraction || taskState === 'success');
   const eating =
     skinId === 'deepseek' && (hasInteraction || taskState === 'running' || taskState === 'success');
-  const performing = (laughing || eating) && !reduced && pageVisible && !videoFailed;
+  const performing = (eating || laughing) && !reduced && pageVisible && !videoFailed;
+  const clip = skinId === 'naiwa' ? naiwaClip : skinId === 'deepseek' ? deepseekClip : null;
   wantsPlayback.current = performing;
 
   // Instance changes and terminal results retire the old interaction without changing any task.
@@ -209,58 +161,86 @@ function SkinScene({
   }
 
   const deepseekPose = taskState === 'error' ? deepseekError : eating ? deepseekArt : deepseekCalm;
+  const naiwaPose = laughing ? naiwaStill : naiwaCalm;
+  const pose =
+    skinId === 'deepseek'
+      ? deepseekPose
+      : skinId === 'naiwa'
+        ? naiwaPose
+        : GUGUGAGA_POSES[hasInteraction ? 'running' : taskState];
+
+  const stateAttributes = {
+    'data-builtin-skin': skinId,
+    'data-task-state': taskState,
+    'data-reduced-motion': reduced,
+    'data-scene-motion': !pageVisible ? 'paused' : reduced ? 'reduced' : 'full',
+    'data-interacting': hasInteraction,
+    'data-performing': performing,
+  };
+
+  const art = (
+    <span className={`builtin-skin__art builtin-skin__art--${skinId}`} aria-hidden="true">
+      <img src={pose} alt="" draggable={false} />
+      {clip && (
+        <video
+          ref={videoRef}
+          src={clip}
+          poster={pose}
+          className={performing ? 'builtin-skin__video is-playing' : 'builtin-skin__video'}
+          muted
+          loop
+          playsInline
+          preload="none"
+          onError={() => setVideoFailed(true)}
+        />
+      )}
+    </span>
+  );
+  const action = t(INTERACTION_KEYS[skinId]);
+  if (!preview) {
+    return (
+      <button
+        type="button"
+        data-skin-slot="companion"
+        className="builtin-skin__avatar"
+        {...stateAttributes}
+        aria-label={action}
+        title={action}
+        aria-pressed={hasInteraction}
+        disabled={!interactionAllowed}
+        onClick={interact}
+      >
+        {art}
+      </button>
+    );
+  }
 
   return (
     <section
-      className={`builtin-skin builtin-skin--${skinId}${preview ? ' builtin-skin--preview' : ''}`}
+      className={`builtin-skin--preview builtin-skin--${skinId}`}
       aria-label={t('skin.regionLabel')}
-      data-builtin-skin={skinId}
-      data-task-state={taskState}
-      data-reduced-motion={reduced}
-      data-scene-motion={!pageVisible ? 'paused' : reduced ? 'reduced' : 'full'}
-      data-interacting={hasInteraction}
-      data-performing={performing}
+      {...stateAttributes}
     >
-      {preview && (
-        <div className="builtin-skin__copy">
-          <div className="builtin-skin__eyebrow">
-            {t(skinId === 'deepseek' ? 'settings.skinDeepseek' : 'settings.skinNaiwa')}
-          </div>
-          <h2>{t(skinId === 'deepseek' ? 'skin.deepseekScene' : 'skin.naiwaScene')}</h2>
-          <span>{t(`skin.state.${taskState}`)}</span>
-          {reduced && <small>{t('skin.reducedMotion')}</small>}
-        </div>
-      )}
+      <div className="builtin-skin__copy">
+        {skinId === 'gugugaga' && (
+          <div className="builtin-skin__eyebrow">{t(SKIN_LABEL_KEYS[skinId])}</div>
+        )}
+        <h2>{t(skinId === 'gugugaga' ? 'skin.gugugagaScene' : SKIN_LABEL_KEYS[skinId])}</h2>
+        <span>{t(`skin.state.${taskState}`)}</span>
+        {reduced && <small>{t('skin.reducedMotion')}</small>}
+      </div>
       <div className="builtin-skin__stage">
         <span className="builtin-skin__plinth" aria-hidden="true" />
-        <div className={`builtin-skin__art builtin-skin__art--${skinId}`} aria-hidden="true">
-          <img
-            src={skinId === 'deepseek' ? deepseekPose : laughing ? naiwaStill : naiwaCalm}
-            alt=""
-            draggable={false}
-          />
-          <video
-            ref={videoRef}
-            src={skinId === 'naiwa' ? naiwaClip : deepseekClip}
-            poster={skinId === 'naiwa' ? naiwaStill : deepseekPose}
-            className={performing ? 'builtin-skin__video is-playing' : 'builtin-skin__video'}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            onError={() => setVideoFailed(true)}
-          />
-        </div>
+        {art}
       </div>
       <button
         type="button"
         className="builtin-skin__interact"
         onClick={interact}
         aria-pressed={hasInteraction}
-        disabled={!interactionAllowed}
       >
-        <span aria-hidden="true">{skinId === 'deepseek' ? '+' : '▷'}</span>
-        {t(skinId === 'deepseek' ? 'skin.feed' : 'skin.poke')}
+        {skinId === 'gugugaga' && <span aria-hidden="true">▷</span>}
+        {action}
       </button>
     </section>
   );

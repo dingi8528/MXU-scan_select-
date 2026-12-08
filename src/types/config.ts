@@ -26,7 +26,7 @@ export interface SavedTask {
   optionValues: Record<string, OptionValue>;
   /** 任务卡片是否展开；缺省 = 收起，向后兼容 */
   expanded?: boolean;
-  /** 各选项的子选项折叠状态（optionKey → 是否折叠）；缺省 = 展开，向后兼容 */
+  /** 各选项的子选项折叠状态（optionKey → 是否折叠）。缺省时：顶层分组折叠、更深的子选项展开 */
   collapsedOptions?: Record<string, boolean>;
 }
 
@@ -38,10 +38,12 @@ export interface SavedDeviceInfo {
   adbDeviceAddress?: string;
   // Win32/MacOS/Gamepad：保存窗口名称
   windowName?: string;
+  deferredWin32Target?: boolean;
   // WlRoots：保存 Wayland socket 路径
   wlrSocketPath?: string;
   // PlayCover：保存地址
   playcoverAddress?: string;
+  iosUdid?: string;
   /** Win32 连接窗口对应的进程可执行文件路径 */
   connectedProgramPath?: string;
 }

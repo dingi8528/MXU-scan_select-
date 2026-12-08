@@ -58,12 +58,7 @@ export default {
 
   // 설정
   skin: {
-    route: '작업 항로',
-    pondRoute: '물길을 따라 하나씩',
-    instances: '인스턴스',
-    instruments: '장치와 화면',
-    deepseekScene: '흰쌀밥 잠수정',
-    naiwaScene: '나이와의 연못',
+    gugugagaScene: '구구가가의 설원',
     bbDubaiCharacterTitle: '달의 관리 AI',
     battleEditorShortcut: '편성 및 전투 편집기',
     battleEditorOpenFailed:
@@ -108,7 +103,6 @@ export default {
         agent: '작업 도우미(Agent)를 시작하지 못했어요. ‘실행 로그’를 확인해 주세요.',
       },
     },
-    taskCount: '활성 작업 {{count}}개',
     regionLabel: '스킨 친구',
     state: {
       idle: '대기 중',
@@ -118,6 +112,7 @@ export default {
     },
     feed: '흰밥 주기',
     poke: '웃음 재생',
+    cheer: '응원하기',
     reducedMotion: '움직임을 줄였습니다',
   },
 
@@ -143,11 +138,12 @@ export default {
     themeSystem: '시스템 설정',
     skin: '기본 제공 스킨',
     skinHint:
-      '전체 화면의 색상, 패널, 캐릭터 장면과 동작을 함께 변경합니다. 기본값을 선택하면 원래 모습으로 돌아갑니다.',
+      '작업 공간의 색상과 캐릭터 스티커를 선택하세요. 미리보기에서 캐릭터의 동작을 볼 수 있습니다.',
     skinAssetLicense: '소재 출처 및 라이선스',
     skinDefault: '기본값',
     skinDeepseek: '파란 뚱보 고래',
     skinNaiwa: '나이와',
+    skinGugugaga: '구구가가',
     skinBbDubai: 'BB 두바이',
     skinBbDubaiAnimated: 'BB 애니메이션 재생',
     skinBbDubaiAnimatedHint:
@@ -390,6 +386,7 @@ export default {
       pending: '대기 중',
       running: '실행 중',
       succeeded: '완료',
+      cancelled: '취소됨',
       failed: '실패',
     },
     // 작업 호환성
@@ -535,6 +532,17 @@ export default {
     connect: '연결',
     disconnect: '연결 해제',
     selectDevice: '기기를 선택하세요',
+    frameworkVersionRequired: '이 연결에는 MaaFramework {{version}} 이상이 필요합니다',
+    deferredWindowDescription: 'StartApp으로 앱을 실행한 후 BindTarget으로 창을 선택합니다.',
+    customControllerNotDeclared: '선택한 사용자 지정 컨트롤러가 프로젝트에 정의되어 있지 않습니다.',
+    customConfigInvalid:
+      'interface.json에서 사용자 지정 컨트롤러의 library와 config 필드를 확인하세요.',
+    customLibraryInvalid:
+      '사용자 지정 컨트롤러 라이브러리는 프로젝트 디렉터리 안에서 읽을 수 있는 파일이어야 합니다.',
+    iosCaptureMethodInvalid:
+      'iOS 화면 캡처에는 Stream 또는 ScreenshotService를 사용하세요. | 또는 쉼표로 조합할 수 있습니다.',
+    iosToolkitRequired: 'iOS 기기를 검색하려면 MaaFramework와 같은 위치에 MaaToolkit을 설치하세요.',
+    deferredWindow: '창을 나중에 연결',
     selectWindow: '윈도우를 선택하세요',
     noDevices: '기기를 찾을 수 없습니다',
     noWindows: '윈도우를 찾을 수 없습니다',
@@ -605,6 +613,27 @@ export default {
     expand: '상단 패널 펼치기',
     collapse: '상단 패널 접기',
     scrollToLogs: '로그 보기',
+    // 运行历史记录
+    history: {
+      title: '기록',
+      empty: '기록이 없습니다',
+      loadFailed: '기록을 불러오지 못했습니다',
+      back: '뒤로',
+      today: '오늘',
+      yesterday: '어제',
+      stopped: '중지됨',
+      notRun: '실행 안 됨',
+      prelude: '준비',
+      other: '기타',
+      logCount: '{{count}}개',
+      expandAll: '모두 펼치기',
+      collapseAll: '모두 접기',
+      durationHours: '{{h}}시간 {{m}}분',
+      durationMinutes: '{{m}}분 {{s}}초',
+      durationSeconds: '{{s}}초',
+      clear: '기록 지우기',
+      clearConfirm: '이 인스턴스의 모든 기록을 지우시겠습니까? 이 작업은 되돌릴 수 없습니다.',
+    },
     // 로그 메시지
     messages: {
       // 연결 메시지
@@ -621,6 +650,7 @@ export default {
       // 작업 메시지
       taskStarting: '작업 시작: {{name}}',
       taskSucceeded: '작업 완료: {{name}}',
+      taskCancelled: '작업 취소됨: {{name}}',
       taskFailed: '작업 실패: {{name}}',
       stopTask: '작업 중지',
       // 예약 메시지
@@ -747,7 +777,7 @@ export default {
   // 환영 대화상자
   welcome: {
     dismiss: '확인했습니다',
-    viewAgain: '환영 메시지 보기',
+    viewAgain: '공지사항 보기',
   },
 
   // 신규 사용자 가이드
@@ -840,6 +870,10 @@ export default {
     later: '나중에 알림',
     dismiss: '이 버전 건너뛰기',
     noReleaseNotes: '릴리스 노트가 없습니다',
+    viewReleaseNotes: '현재 버전의 릴리스 노트 보기',
+    hideReleaseNotes: '릴리스 노트 접기',
+    loadingReleaseNotes: '릴리스 노트를 불러오는 중...',
+    loadReleaseNotesFailed: '릴리스 노트를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요',
     checkFailed: '업데이트 확인에 실패했습니다',
     checkFailedHint: '네트워크 연결을 확인하고 다시 시도해 주세요',
     downloading: '다운로드 중',

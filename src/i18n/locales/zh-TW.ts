@@ -57,12 +57,7 @@ export default {
 
   // 設定
   skin: {
-    route: '任務航線',
-    pondRoute: '沿著水路，慢慢完成',
-    instances: '執行個體導覽',
-    instruments: '裝置與畫面',
-    deepseekScene: '白飯潛航艙',
-    naiwaScene: '奶蛙的池塘',
+    gugugagaScene: '咕咕嘎嘎雪原',
     bbDubaiCharacterTitle: '月之管理 AI',
     battleEditorShortcut: '編隊與戰鬥編輯器',
     battleEditorOpenFailed:
@@ -107,7 +102,6 @@ export default {
         agent: '任務助手（Agent）未能啟動。請查看「執行日誌」。',
       },
     },
-    taskCount: '{{count}} 項任務已啟用',
     regionLabel: '造型夥伴',
     state: {
       idle: '待命中',
@@ -117,6 +111,7 @@ export default {
     },
     feed: '餵白飯',
     poke: '播放大笑',
+    cheer: '舉手打氣',
     reducedMotion: '已減少動態效果',
   },
 
@@ -141,11 +136,12 @@ export default {
     accentColor: '強調色',
     themeSystem: '系統',
     skin: '內建造型',
-    skinHint: '一起切換整個介面的配色、面板、角色場景與動效。預設可恢復原有外觀。',
+    skinHint: '選擇工作區的配色和角色貼圖，也可以在這裡試試角色的動作。',
     skinAssetLicense: '素材來源與授權',
     skinDefault: '預設',
     skinDeepseek: '藍色大肥魚',
     skinNaiwa: '奶蛙',
+    skinGugugaga: '咕咕嘎嘎',
     skinChaldeaCommand: '迦勒底指揮室',
     skinBbDubai: 'BB杜拜',
     skinBbDubaiAnimated: '播放 BB 親動畫',
@@ -381,6 +377,7 @@ export default {
       pending: '等待中',
       running: '執行中',
       succeeded: '已完成',
+      cancelled: '已取消',
       failed: '執行失敗',
     },
     // 任務相容性
@@ -520,6 +517,14 @@ export default {
     connect: '連接',
     disconnect: '中斷連接',
     selectDevice: '請選擇裝置',
+    frameworkVersionRequired: '此連線需要 MaaFramework {{version}} 或更新版本',
+    deferredWindowDescription: '用 StartApp 啟動程式，再用 BindTarget 選擇視窗。',
+    customControllerNotDeclared: '目前專案未宣告所選的自訂控制器。',
+    customConfigInvalid: '請檢查 interface.json 中自訂控制器的 library 和 config 欄位。',
+    customLibraryInvalid: '自訂控制器動態程式庫必須是專案目錄中可讀取的檔案。',
+    iosCaptureMethodInvalid: 'iOS 截圖方式支援 Stream 和 ScreenshotService，可用 | 或逗號組合。',
+    iosToolkitRequired: '請將 MaaToolkit 安裝至 MaaFramework 執行階段目錄，以搜尋 iOS 裝置。',
+    deferredWindow: '任務執行時再綁定視窗',
     selectWindow: '請選擇視窗',
     noDevices: '未找到裝置',
     noWindows: '未找到視窗',
@@ -588,6 +593,27 @@ export default {
     expand: '展開上方面板',
     collapse: '摺疊上方面板',
     scrollToLogs: '查看日誌',
+    // 运行历史记录
+    history: {
+      title: '歷史記錄',
+      empty: '暫無歷史記錄',
+      loadFailed: '讀取歷史記錄失敗',
+      back: '返回',
+      today: '今天',
+      yesterday: '昨天',
+      stopped: '已停止',
+      notRun: '未執行',
+      prelude: '準備',
+      other: '其他',
+      logCount: '{{count}} 條',
+      expandAll: '全部展開',
+      collapseAll: '全部摺疊',
+      durationHours: '{{h}}小時{{m}}分',
+      durationMinutes: '{{m}}分{{s}}秒',
+      durationSeconds: '{{s}}秒',
+      clear: '清空歷史記錄',
+      clearConfirm: '確定清空目前實例的全部歷史記錄嗎？此操作無法復原。',
+    },
     // 日誌訊息
     messages: {
       // 連接訊息
@@ -604,6 +630,7 @@ export default {
       // 任務訊息
       taskStarting: '任務開始: {{name}}',
       taskSucceeded: '任務完成: {{name}}',
+      taskCancelled: '任務已取消: {{name}}',
       taskFailed: '任務失敗: {{name}}',
       stopTask: '停止任務',
       // 定時任務訊息
@@ -719,7 +746,7 @@ export default {
   // 欢迎彈窗
   welcome: {
     dismiss: '我知道了',
-    viewAgain: '查看歡迎資訊',
+    viewAgain: '查看公告資訊',
   },
 
   // 新用戶引導
@@ -810,6 +837,10 @@ export default {
     later: '稍後提醒',
     dismiss: '忽略此版本',
     noReleaseNotes: '暫無更新日誌',
+    viewReleaseNotes: '查看目前版本更新日誌',
+    hideReleaseNotes: '收起更新日誌',
+    loadingReleaseNotes: '正在取得更新日誌...',
+    loadReleaseNotesFailed: '取得更新日誌失敗，請檢查網路連線後重試',
     checkFailed: '檢查更新失敗',
     checkFailedHint: '請檢查網路連線後重試',
     downloading: '下載中',

@@ -1,0 +1,377 @@
+/* BB迪拜：蓝金（迦勒底指挥室）与紫金两套配色，配工具栏头像、任务区装饰槽与对白气泡。 */
+
+/* ============================ 调色板 ============================ */
+:is(.skin-shell, body)[data-mxu-skin='bb-dubai'] {
+  --color-bg-primary: #e8f1f7;
+  --color-bg-secondary: #fbfdff;
+  --color-bg-tertiary: #edf4f8;
+  --color-bg-hover: #e2edf6;
+  --color-bg-active: #d5e6f3;
+  --color-text-primary: #20384e;
+  --color-text-secondary: #496178;
+  --color-text-tertiary: #516a80;
+  --color-text-muted: #586f84;
+  --color-border: #c5d7e2;
+  --color-border-strong: #9eb9cb;
+  --shadow-sm: 0 2px 7px #15395812;
+  --shadow-md: 0 8px 24px #1539581c;
+  --shadow-lg: 0 18px 48px #1539582f;
+  --bb-gold: #b89b55;
+  --bb-panel: #fbfdffed;
+  --bb-grid: #448db012;
+  --bb-glow: #b7a6e333;
+  --bb-rail-start: #16496f;
+  --bb-rail-end: #176993;
+  --bb-hero-ink: #172f45;
+}
+
+html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai'] {
+  --color-bg-primary: #0c1c2c;
+  --color-bg-secondary: #142b3e;
+  --color-bg-tertiary: #193449;
+  --color-bg-hover: #244359;
+  --color-bg-active: #2b4d64;
+  --color-text-primary: #ecf4f9;
+  --color-text-secondary: #b9cedd;
+  --color-text-tertiary: #acc1d1;
+  --color-text-muted: #a2b8ca;
+  --color-border: #315269;
+  --color-border-strong: #50738b;
+  --shadow-sm: 0 2px 7px #0003;
+  --shadow-md: 0 8px 24px #0004;
+  --shadow-lg: 0 18px 48px #0006;
+  --bb-gold: #cfb772;
+  --bb-panel: #142b3ef2;
+  --bb-grid: #8db5ee13;
+  --bb-glow: #5c45964d;
+  --bb-rail-start: #10334d;
+  --bb-rail-end: #174e75;
+  --bb-hero-ink: #ecf4f9;
+}
+
+:is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
+  --color-bg-primary: #f3eef8;
+  --color-bg-secondary: #fffdfd;
+  --color-bg-tertiary: #f3ebfa;
+  --color-bg-hover: #eee2f7;
+  --color-bg-active: #e9d9f5;
+  --color-text-primary: #34254f;
+  --color-text-secondary: #5c4373;
+  --color-text-tertiary: #654e7a;
+  --color-text-muted: #705984;
+  --color-border: #e0d6e8;
+  --color-border-strong: #bd9bd6;
+  --shadow-sm: 0 2px 8px #53376617;
+  --shadow-md: 0 8px 24px #53376624;
+  --shadow-lg: 0 18px 48px #53376634;
+  --bb-gold: #b89a5e;
+  --bb-panel: #fffdfdf4;
+  --bb-grid: #82639b17;
+  --bb-glow: #b999d748;
+  --bb-rail-start: #34254f;
+  --bb-rail-end: #654682;
+  --bb-hero-ink: #34254f;
+  --bb-moon-fill: #efdef8;
+  --bb-moon-glow: #d2afe77a;
+}
+
+html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
+  --color-bg-primary: #181121;
+  --color-bg-secondary: #241932;
+  --color-bg-tertiary: #2e203e;
+  --color-bg-hover: #3b2a4d;
+  --color-bg-active: #453158;
+  --color-text-primary: #f6eefc;
+  --color-text-secondary: #dfcdec;
+  --color-text-tertiary: #cbb6db;
+  --color-text-muted: #bea6ce;
+  --color-border: #49345e;
+  --color-border-strong: #765593;
+  --shadow-sm: 0 2px 8px #0004;
+  --shadow-md: 0 8px 24px #0005;
+  --shadow-lg: 0 18px 48px #0007;
+  --bb-gold: #c6a567;
+  --bb-panel: #241932f5;
+  --bb-grid: #b69acd13;
+  --bb-glow: #734e9b55;
+  --bb-rail-start: #34254f;
+  --bb-rail-end: #593d76;
+  --bb-hero-ink: #fff5fd;
+  --bb-moon-fill: #503368;
+  --bb-moon-glow: #ac72d057;
+}
+
+/* ============================ 氛围层 ============================ */
+.skin-shell[data-mxu-skin^='bb-dubai'] > .skin-atmosphere {
+  background:
+    radial-gradient(ellipse at 94% 0%, var(--bb-glow), transparent 52%),
+    linear-gradient(135deg, var(--bb-grid) 1px, transparent 1px),
+    linear-gradient(45deg, var(--bb-grid) 1px, transparent 1px);
+  background-size:
+    auto,
+    48px 48px,
+    48px 48px;
+}
+
+/* ============================ 立绘 ============================ */
+.bb-dubai-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-dubai-art :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 0 16px #e1bd6b29);
+}
+
+[data-mxu-skin='bb-dubai-purple'] .bb-dubai-art :is(img, video) {
+  filter: drop-shadow(0 0 12px var(--bb-moon-glow));
+}
+
+/* 装饰槽：任务列表右侧留白里的立绘，随列表长度自动收缩。 */
+.bb-dubai-stand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 84px;
+}
+
+.bb-dubai-stand__orbit {
+  position: absolute;
+  right: 50%;
+  bottom: 18%;
+  width: min(62%, 210px);
+  aspect-ratio: 1;
+  translate: 50% 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--bb-gold) 55%, transparent);
+  background: radial-gradient(circle at 52% 35%, var(--bb-moon-glow), transparent 70%);
+  opacity: 0.9;
+}
+
+[data-mxu-skin='bb-dubai'] .bb-dubai-stand__orbit {
+  display: none;
+}
+
+.bb-dubai-stand__art {
+  position: relative;
+  width: min(76%, 240px);
+  height: 100%;
+}
+
+.bb-dubai-stand__caption {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--bb-gold) 65%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bb-rail-start) 82%, transparent);
+  color: #f7dfad;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+/* 截图空态与日志页签的小装饰 */
+.bb-dubai-moon {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--bb-gold) 60%, transparent);
+  background: radial-gradient(circle at 52% 35%, var(--bb-moon-glow), transparent 72%);
+  opacity: 0.75;
+}
+
+.bb-dubai-log-mark {
+  color: var(--bb-gold);
+  width: 30px;
+  height: 22px;
+  opacity: 0.85;
+}
+
+[data-mxu-skin='bb-dubai'] .bb-dubai-moon,
+[data-mxu-skin='bb-dubai'] .bb-dubai-log-mark {
+  display: none;
+}
+
+/* ============================ 工具栏头像与对白 ============================ */
+.bb-dubai-companion {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.bb-dubai-avatar {
+  padding: 0;
+  overflow: hidden;
+}
+
+.bb-dubai-avatar__art {
+  width: 100%;
+  height: 100%;
+}
+
+.bb-dubai-dialogue {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: min(250px, 46vw);
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  border: 1px solid var(--bb-gold);
+  border-radius: 9px 9px 3px 9px;
+  background: var(--color-bg-secondary);
+  color: var(--bb-hero-ink);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bb-dubai-dialogue:empty {
+  display: none;
+}
+
+.bb-dubai-dialogue::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-right: 1px solid var(--bb-gold);
+  border-bottom: 1px solid var(--bb-gold);
+  background: inherit;
+}
+
+/* ============================ 编队编辑器入口 ============================ */
+.bb-dubai-editor-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--bb-gold);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--bb-hero-ink);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.bb-dubai-editor-shortcut:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+.bb-dubai-editor-shortcut:focus-visible {
+  outline: 2px solid var(--bb-hero-ink);
+  outline-offset: 2px;
+}
+
+.bb-dubai-editor-shortcut:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.bb-dubai-editor-shortcut svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.bb-dubai-editor-shortcut span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================ 设置页预览 ============================ */
+.builtin-skin--bb-dubai,
+.builtin-skin--bb-dubai-purple {
+  position: relative;
+  overflow: hidden;
+}
+
+.builtin-skin--bb-dubai .builtin-skin__stage,
+.builtin-skin--bb-dubai-purple .builtin-skin__stage {
+  position: relative;
+}
+
+.builtin-skin--bb-dubai .bb-dubai-art,
+.builtin-skin--bb-dubai-purple .bb-dubai-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.builtin-skin--bb-dubai-purple .builtin-skin__stage::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  width: 108px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--bb-gold);
+  background: radial-gradient(circle at 52% 35%, var(--bb-moon-glow), var(--bb-moon-fill) 68%);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--bb-gold) 21%, transparent);
+}
+
+.builtin-skin--bb-dubai .builtin-skin__stage .bb-dubai-dialogue,
+.builtin-skin--bb-dubai-purple .builtin-skin__stage .bb-dubai-dialogue {
+  right: auto;
+  left: 12px;
+  bottom: 10px;
+  max-width: 52%;
+}
+
+/* ============================ 无障碍与响应式 ============================ */
+@media (prefers-reduced-motion: reduce) {
+  .bb-dubai-art video {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .bb-dubai-dialogue {
+    max-width: min(210px, 62vw);
+  }
+
+  .bb-dubai-stand__caption {
+    display: none;
+  }
+
+  .builtin-skin--bb-dubai .bb-dubai-art,
+  .builtin-skin--bb-dubai-purple .bb-dubai-art {
+    width: 55%;
+  }
+}
+
+@media (forced-colors: active) {
+  .bb-dubai-stand,
+  .bb-dubai-moon,
+  .bb-dubai-log-mark,
+  .bb-dubai-dialogue {
+    display: none;
+  }
+}

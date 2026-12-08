@@ -18,9 +18,7 @@ import {
   ConnectionPanel,
 } from '@/components';
 import { BackgroundOverlay } from '@/components/BackgroundOverlay';
-import { BuiltinSkinWorkspace } from '@/components/skins/BuiltinSkinWorkspace';
 import { BuiltinSkinShell } from '@/components/skins/BuiltinSkinShell';
-import { isLunarSkin } from '@/skins/types';
 import { isAllowedSettingsHotkey } from '@/components/FormControls';
 import type { BadPathType } from '@/components';
 import {
@@ -83,12 +81,8 @@ import i18n, { getInterfaceLangKey } from '@/i18n';
 import { applyTheme, resolveThemeMode, registerCustomAccent, clearCustomAccents } from '@/themes';
 import { Toaster, toast } from 'sonner';
 import { loadWebUIAppearance, loadWebUILayout } from '@/services/appearanceStorage';
-import {
-  clearPersistedRuntimeLogs,
-  loadPersistedRuntimeLogs,
-  mergeRuntimeLogs,
-  persistRuntimeLogs,
-} from '@/utils/runtimeLogPersistence';
+import { mergeRuntimeLogs, removeLegacyPersistedRuntimeLogs } from '@/utils/runtimeLogMerge';
+import { initRunHistoryRecorder, markRunStopRequested } from '@/services/runHistoryService';
 import { getCurrentLogFileName } from '@/utils/logger';
 import {
   isTauri,
@@ -129,6 +123,17 @@ function dispatchAutoStartTasks(onSettled?: (started: boolean) => void) {
         },
       },
     }),
+  );
+}
+
+/**
+ * 是否有实例正在运行或处于启动流程中（pretask、连接、加载资源期间 isRunning 尚未置位）。
+ * 自动安装更新会替换程序文件，两种状态下都不能进行。
+ */
+function isAnyInstanceBusy(state: ReturnType<typeof useAppStore.getState>): boolean {
+  return (
+    state.instances.some((i) => i.isRunning) ||
+    Object.values(state.instanceStarting).some((count) => count > 0)
   );
 }
 
@@ -206,6 +211,11 @@ function AppContent() {
     void startGlobalCallbackListener().catch(() => {});
   }, []);
 
+  useEffect(() => {
+    initRunHistoryRecorder(useAppStore);
+    removeLegacyPersistedRuntimeLogs();
+  }, []);
+
   const {
     setProjectInterface,
     setInterfaceTranslations,
@@ -217,7 +227,6 @@ function AppContent() {
     importConfig,
     createInstance,
     theme,
-    skinId,
     currentPage,
     setCurrentPage,
     projectInterface,
@@ -250,6 +259,7 @@ function AppContent() {
     backgroundOpacity,
     scheduledUpdateCheckEnabled,
     scheduledUpdateCheckTime,
+    autoUpdateEnabled,
   } = useAppStore(
     useShallow((state) => ({
       setProjectInterface: state.setProjectInterface,
@@ -262,7 +272,6 @@ function AppContent() {
       importConfig: state.importConfig,
       createInstance: state.createInstance,
       theme: state.theme,
-      skinId: state.skinId,
       currentPage: state.currentPage,
       setCurrentPage: state.setCurrentPage,
       projectInterface: state.projectInterface,
@@ -295,6 +304,7 @@ function AppContent() {
       backgroundOpacity: state.backgroundOpacity,
       scheduledUpdateCheckEnabled: state.scheduledUpdateCheckEnabled,
       scheduledUpdateCheckTime: state.scheduledUpdateCheckTime,
+      autoUpdateEnabled: state.mirrorChyanSettings.autoUpdateEnabled ?? true,
     })),
   );
 
@@ -392,78 +402,47 @@ function AppContent() {
   }, [setDashboardView]);
 
   const isResizingRef = useRef(false);
-  const sceneResizeBounds = useRef<{
-    rightEdge: number;
-    minWidth: number;
-    maxWidth: number;
-  } | null>(null);
 
   // 调整右侧面板宽度
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!isResizingRef.current) return;
 
-      const bounds = sceneResizeBounds.current;
-      const rightEdge = bounds?.rightEdge ?? document.body.clientWidth;
-      const newWidth = rightEdge - e.clientX;
+      const newWidth = document.body.clientWidth - e.clientX;
       const store = useAppStore.getState();
 
       if (newWidth < 160) {
-        // 沿用原版：右侧剩余不足 160px 时收起。
+        // 如果宽度小于最小宽度的一半 (160px)，折叠
         store.setRightPanelCollapsed(true);
       } else {
-        const minWidth = bounds?.minWidth ?? 320;
-        const maxWidth = bounds?.maxWidth ?? Math.min(800, rightEdge - MIN_LEFT_PANEL_WIDTH - 4);
+        // 否则展开，并更新宽度（限制在 320-最大可用宽度 之间）
+        // 最大宽度 = 窗口宽度 - 左侧最小宽度 - 分隔条宽度(约4px)
+        const maxWidth = Math.min(800, document.body.clientWidth - MIN_LEFT_PANEL_WIDTH - 4);
         store.setRightPanelCollapsed(false);
-        const clampedWidth = Math.max(minWidth, Math.min(maxWidth, newWidth));
+        const clampedWidth = Math.max(320, Math.min(maxWidth, newWidth));
         store.setRightPanelWidth(clampedWidth);
       }
     };
 
-    const endResize = () => {
+    const handleMouseUp = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
-        sceneResizeBounds.current = null;
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
       }
     };
 
     document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', endResize);
-    window.addEventListener('blur', endResize);
+    document.addEventListener('mouseup', handleMouseUp);
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', endResize);
-      window.removeEventListener('blur', endResize);
-      endResize();
+      document.removeEventListener('mouseup', handleMouseUp);
     };
   }, []);
 
   const handleResizeStart = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) return;
     e.preventDefault(); // 防止选中文本
-    const workspace = e.currentTarget.parentElement;
-    sceneResizeBounds.current = null;
-    if (workspace && isLunarSkin(workspace.dataset.sceneLayout)) {
-      const style = getComputedStyle(workspace);
-      const area = workspace.getBoundingClientRect();
-      const handle = e.currentTarget.getBoundingClientRect();
-      const taskPanel = workspace.querySelector('[data-skin-slot="task-panel"]');
-      const taskLeft =
-        taskPanel?.getBoundingClientRect().left ?? area.left + parseFloat(style.paddingLeft);
-      const rightEdge = area.right - parseFloat(style.paddingRight);
-      const dividerWidth = parseFloat(style.getPropertyValue('--bb-divider-width'));
-      const minTaskWidth = parseFloat(style.getPropertyValue('--bb-task-min-width'));
-      const minWidth = parseFloat(style.getPropertyValue('--bb-sidebar-min-width'));
-      // Preserve the grab point within the handle and use the scene's padded content bounds.
-      sceneResizeBounds.current = {
-        rightEdge: rightEdge - handle.right + e.clientX,
-        minWidth,
-        maxWidth: Math.min(800, rightEdge - taskLeft - dividerWidth - minTaskWidth),
-      };
-    }
     isResizingRef.current = true;
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
@@ -472,7 +451,6 @@ function AppContent() {
   // 允许其他组件触发同一套分隔条拖拽逻辑（例如 AddTaskPanel 顶部也可拖拽）
   useEffect(() => {
     const onExternalResizeStart = () => {
-      sceneResizeBounds.current = null;
       isResizingRef.current = true;
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
@@ -497,7 +475,7 @@ function AppContent() {
     if (state.installStatus !== 'idle') return;
     if (state.autoInstallPending) return;
     if (autoTaskLaunchPendingRef.current) return;
-    if (state.instances.some((i) => i.isRunning)) return;
+    if (isAnyInstanceBusy(state)) return;
     // 本次运行中安装失败过则不再自动重试，避免反复失败；手动安装和下次启动不受影响
     if (hasInstallFailedInSession()) {
       log.info('自动安装更新：本次运行中已安装失败过，跳过自动安装');
@@ -512,8 +490,9 @@ function AppContent() {
   // 监听任务结束 或 下载完成 后自动安装更新
   useEffect(() => {
     return useAppStore.subscribe((state, prev) => {
-      const wasRunning = prev.instances.some((i) => i.isRunning);
-      const nowRunning = state.instances.some((i) => i.isRunning);
+      // 启动失败时不会经过 isRunning=true，需要把“启动中”一并算作忙碌，结束后补一次检查
+      const wasRunning = isAnyInstanceBusy(prev);
+      const nowRunning = isAnyInstanceBusy(state);
       const downloadJustCompleted =
         prev.downloadStatus !== 'completed' && state.downloadStatus === 'completed';
       if ((wasRunning && !nowRunning) || downloadJustCompleted) {
@@ -630,6 +609,7 @@ function AppContent() {
   // 仅桌面端负责定时更新，避免多个 WebUI 页面重复触发
   useEffect(() => {
     if (
+      !autoUpdateEnabled ||
       !scheduledUpdateCheckEnabled ||
       loadingState !== 'success' ||
       !isTauri() ||
@@ -670,6 +650,7 @@ function AppContent() {
       clearTimeout(timer);
     };
   }, [
+    autoUpdateEnabled,
     loadingState,
     projectInterface,
     scheduledUpdateCheckEnabled,
@@ -947,21 +928,17 @@ function AppContent() {
               // ignore cleanup errors
             }
           }
-          clearPersistedRuntimeLogs();
           log.info('Restored runtime logs: skipped (auto-clear on launch enabled)');
         } else {
-          const restoredPersistentLogs = loadPersistedRuntimeLogs(store.maxLogsPerInstance);
           const mergedLogs = mergeRuntimeLogs(
             store.maxLogsPerInstance,
             store.instanceLogs,
             restoredBackendLogs,
-            restoredPersistentLogs,
           );
           if (Object.keys(mergedLogs).length > 0) {
             useAppStore.setState({
               instanceLogs: mergedLogs,
             });
-            persistRuntimeLogs(mergedLogs, store.maxLogsPerInstance);
             log.info('Restored runtime logs', Object.keys(mergedLogs).length, 'instances');
           }
         }
@@ -1071,7 +1048,9 @@ function AppContent() {
           // 命令行指定的实例优先，否则使用配置中的自动执行实例
           const targetInstanceId = cliInstanceId || autoStartInstanceId;
           // 开机自启动 或 手动启动且勾选了"手动启动时也自动执行"
-          const shouldAutoRun = isAutoStart || autoRunOnLaunch;
+          const shouldAutoRun =
+            isAutoStart ||
+            (autoRunOnLaunch && !(await invoke<boolean>('should_skip_startup_tasks')));
           if (shouldAutoRun && targetInstanceId) {
             const targetInstance = useAppStore
               .getState()
@@ -1189,8 +1168,10 @@ function AppContent() {
       }
 
       // 检查是否有待安装的更新（上次下载完成但未安装）
-      // 调试版本跳过待安装更新检测；关闭自动更新时也不做后续安装流程
+      // 调试版本跳过待安装更新检测；关闭自动更新时也不做后续安装流程；
+      // WebUI 没有本机的安装 IPC，只有桌面端处理待安装包。
       if (
+        isTauri() &&
         !isDebugVersion(result.interface.version) &&
         (useAppStore.getState().mirrorChyanSettings.autoUpdateEnabled ?? true)
       ) {
@@ -1223,8 +1204,8 @@ function AppContent() {
         }
       }
 
-      // 自动检查更新并下载（调试版本跳过，MXU 开发模式跳过，关闭自动更新时跳过）
-      if (result.interface.mirrorchyan_rid && result.interface.version) {
+      // 自动检查更新并下载（调试版本跳过，MXU 开发模式跳过，WebUI 不支持检查更新，关闭自动更新时跳过）
+      if (result.interface.mirrorchyan_rid && result.interface.version && isTauri()) {
         const appState = useAppStore.getState();
         if (import.meta.env.DEV) {
           log.info('MXU 开发模式，跳过自动更新检查');
@@ -1534,6 +1515,7 @@ function AppContent() {
 
     const handleStateChanged = (instanceId: string, kind: string) => {
       if (isTaskKind(kind)) pendingTaskKind = true;
+      if (kind === 'task-stopped') markRunStopRequested(instanceId);
       if (kind === 'tasks-completed') {
         useAppStore.getState().clearAllTaskRunOnce(instanceId);
         useAppStore.getState().clearScheduleExecution(instanceId);
@@ -2217,7 +2199,7 @@ function AppContent() {
         )}
 
         {/* 顶部标签栏 */}
-        {(skinId === 'default' || dashboardView) && <TabBar />}
+        <TabBar />
 
         {/* 中控台视图 */}
         {dashboardView ? (
@@ -2229,14 +2211,6 @@ function AppContent() {
               <LazyDashboardView onClose={closeDashboardWithAnimation} />
             </Suspense>
           </div>
-        ) : skinId !== 'default' ? (
-          <BuiltinSkinWorkspace
-            showAddPanel={showAddTaskPanel}
-            onToggleAddPanel={() => setShowAddTaskPanel(!showAddTaskPanel)}
-            sidebarResizeHandle={sidebarResizeHandle}
-            rightPanelWidth={rightPanelWidth}
-            rightPanelCollapsed={rightPanelCollapsed}
-          />
         ) : isMobile ? (
           /* 移动端竖屏布局：单列纵向堆叠 */
           <div

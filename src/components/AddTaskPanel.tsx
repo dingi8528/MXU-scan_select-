@@ -175,7 +175,7 @@ function createDefaultAction(defaultProgram?: string): ActionConfig {
   };
 }
 
-export function AddTaskPanel({ fitAvailableHeight = false }: { fitAvailableHeight?: boolean }) {
+export function AddTaskPanel() {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const {
@@ -636,12 +636,8 @@ export function AddTaskPanel({ fitAvailableHeight = false }: { fitAvailableHeigh
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const getResizeHeight = useCallback(() => {
-    const scroll = scrollRef.current;
-    if (fitAvailableHeight && scroll && scroll.scrollHeight > scroll.clientHeight) {
-      return Math.min(addTaskPanelHeight, scroll.clientHeight);
-    }
     return addTaskPanelHeight;
-  }, [addTaskPanelHeight, fitAvailableHeight]);
+  }, [addTaskPanelHeight]);
 
   const isDraggingRef = useRef(false);
   const startYRef = useRef(0);

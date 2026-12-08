@@ -1,12 +1,11 @@
 import { useLayoutEffect, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/stores/appStore';
-import { isLunarSkin } from '@/skins/types';
 import { getSkinTaskState } from './state';
 import { useSkinMotion } from './useSkinMotion';
 import './shell.css';
-import './workspace-bb-dubai.css';
-import './workspace-bb-dubai-purple.css';
+import './gugugaga.css';
+import './bb-dubai.css';
 
 /** Trusted bundled presentation. No scene code can issue business commands. */
 export function BuiltinSkinShell({ children }: { children: ReactNode }) {
@@ -46,18 +45,8 @@ export function BuiltinSkinShell({ children }: { children: ReactNode }) {
       data-skin-motion={motion}
       data-task-state={taskState}
     >
-      {isLunarSkin(skinId) && <div className="skin-atmosphere" aria-hidden="true" />}
-      {(skinId === 'deepseek' || skinId === 'naiwa') && (
-        <div className="skin-atmosphere" data-skin-ambient aria-hidden="true">
-          <div className="skin-atmosphere__orb" />
-          <div className="skin-atmosphere__orb" />
-          <div className="skin-atmosphere__orb" />
-          <svg className="skin-atmosphere__waves" viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <path d="M0 130 Q360 0 720 130 T1440 130 V320 H0Z" />
-            <path d="M0 190 Q360 70 720 190 T1440 190 V320 H0Z" />
-            <path d="M0 250 Q360 140 720 250 T1440 250 V320 H0Z" />
-          </svg>
-        </div>
+      {skinId !== 'default' && (
+        <div className="skin-atmosphere" data-skin-ambient aria-hidden="true" />
       )}
       {children}
     </div>

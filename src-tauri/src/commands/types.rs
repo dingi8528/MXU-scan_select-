@@ -8,6 +8,7 @@ use std::process::Child;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use super::run_completion::TaskOutcome;
 use serde::{Deserialize, Serialize};
 
 use maa_framework::agent_client::AgentClient;
@@ -129,10 +130,38 @@ pub enum ControllerConfig {
         #[serde(default)]
         display_raw: Option<bool>,
     },
+    #[serde(rename = "IOS")]
+    Ios {
+        udid: String,
+        #[serde(default)]
+        connection: super::ios::Transport,
+        screencap: Option<String>,
+        #[serde(default)]
+        config: serde_json::Map<String, serde_json::Value>,
+        #[serde(default)]
+        display_short_side: Option<i32>,
+        #[serde(default)]
+        display_long_side: Option<i32>,
+        #[serde(default)]
+        display_expand: Option<[i32; 2]>,
+        #[serde(default)]
+        display_raw: Option<bool>,
+    },
     PlayCover {
         address: String,
         #[serde(default)]
         uuid: Option<String>,
+        #[serde(default)]
+        display_short_side: Option<i32>,
+        #[serde(default)]
+        display_long_side: Option<i32>,
+        #[serde(default)]
+        display_expand: Option<[i32; 2]>,
+        #[serde(default)]
+        display_raw: Option<bool>,
+    },
+    Custom {
+        name: String,
         #[serde(default)]
         display_short_side: Option<i32>,
         #[serde(default)]
@@ -150,6 +179,8 @@ pub enum ControllerConfig {
         pipewire_source: Option<String>,
         #[serde(default)]
         wlr_socket_path: Option<String>,
+        #[serde(default)]
+        weston_socket_path: Option<String>,
         #[serde(default)]
         pw_socket_fd: Option<i32>,
         #[serde(default)]
@@ -206,7 +237,21 @@ impl ControllerConfig {
                 display_raw,
                 ..
             }
+            | Self::Ios {
+                display_short_side,
+                display_long_side,
+                display_expand,
+                display_raw,
+                ..
+            }
             | Self::PlayCover {
+                display_short_side,
+                display_long_side,
+                display_expand,
+                display_raw,
+                ..
+            }
+            | Self::Custom {
                 display_short_side,
                 display_long_side,
                 display_expand,
@@ -233,7 +278,7 @@ impl ControllerConfig {
 mod tests {
     use super::{
         ControllerConfig, ControllerEventSubscribers, InstanceRuntime, MaaCallbackEvent,
-        TaskRunEvent,
+        TaskOutcome, TaskRunEvent,
     };
 
     #[test]
@@ -243,7 +288,7 @@ mod tests {
         instance.stop_started_at = Some(std::time::Instant::now());
         // Task 2 was cancelled before it could emit a terminal callback.
         instance.task_run_state.pending_task_ids = vec![1, 2];
-        instance.task_results.insert(1, false);
+        instance.task_results.insert(1, TaskOutcome::Failed);
         instance
             .task_run_state
             .statuses
@@ -261,7 +306,7 @@ mod tests {
             "failed"
         );
         instance.task_run_state.pending_task_ids.push(3);
-        instance.task_results.insert(3, true);
+        instance.task_results.insert(3, TaskOutcome::Succeeded);
         assert_eq!(
             super::super::run_completion::task_queue_result(
                 &instance.task_run_state.pending_task_ids,
@@ -276,7 +321,7 @@ mod tests {
         let mut instance = InstanceRuntime::default();
         instance.task_ids = vec![1, 2];
         instance.task_run_state.pending_task_ids = vec![1, 2];
-        instance.task_results.insert(1, true);
+        instance.task_results.insert(1, TaskOutcome::Succeeded);
         instance.task_run_state.overall_status = Some("Running".to_string());
         instance.run_completion.reset();
         let generation = instance.run_completion.generation();
@@ -287,16 +332,16 @@ mod tests {
         );
         assert_eq!(instance.task_ids, [1, 2]);
         assert_eq!(instance.task_run_state.pending_task_ids, [1, 2]);
-        assert_eq!(instance.task_results.get(&1), Some(&true));
+        assert_eq!(instance.task_results.get(&1), Some(&TaskOutcome::Succeeded));
         assert_eq!(instance.queue_result(), None);
         assert_eq!(instance.run_completion.generation(), generation);
 
         // An explicit append belongs to the same run and retains earlier IDs.
         assert!(!instance.prepare_submission_for(true, false).unwrap());
         instance.task_run_state.pending_task_ids.push(3);
-        instance.task_results.insert(3, true);
+        instance.task_results.insert(3, TaskOutcome::Succeeded);
         assert_eq!(instance.queue_result(), None);
-        instance.task_results.insert(2, false);
+        instance.task_results.insert(2, TaskOutcome::Failed);
         assert_eq!(instance.queue_result(), Some(false));
         assert_eq!(instance.run_completion.generation(), generation);
 
@@ -349,7 +394,7 @@ mod tests {
         instance.task_run_state.pending_task_ids.push(7);
         instance.submission_failed = true;
         assert_eq!(instance.queue_result(), None);
-        instance.task_results.insert(7, true);
+        instance.task_results.insert(7, TaskOutcome::Succeeded);
         assert_eq!(instance.queue_result(), Some(false));
         assert_eq!(
             instance.task_run_completion_event(),
@@ -364,9 +409,17 @@ mod tests {
     fn cancellation_can_finish_without_any_terminal_task_callback() {
         let mut instance = InstanceRuntime::default();
         instance.prepare_submission(false).unwrap();
-        instance.task_run_state.pending_task_ids = vec![1, 2];
-        instance.stop_in_progress = true;
-        let (_, completion) = instance.begin_completion(false).unwrap();
+        instance.task_run_state.pending_task_ids = vec![1, 2, 3];
+        instance.task_results.insert(1, TaskOutcome::Succeeded);
+        instance.task_run_state.statuses.extend([
+            ("A".into(), "succeeded".into()),
+            ("B".into(), "running".into()),
+            ("C".into(), "pending".into()),
+        ]);
+        let (_, completion) = instance.begin_stop().unwrap();
+        assert_eq!(instance.task_run_state.statuses["A"], "succeeded");
+        assert_eq!(instance.task_run_state.statuses["B"], "cancelled");
+        assert_eq!(instance.task_run_state.statuses["C"], "cancelled");
         assert!(instance.is_running());
         assert_eq!(
             instance.task_run_state.overall_status.as_deref(),
@@ -387,7 +440,7 @@ mod tests {
         instance.prepare_submission(false).unwrap();
         instance.task_run_state.pending_task_ids = vec![1, 2];
         instance.task_run_state.overall_status = Some("Running".into());
-        instance.task_results.insert(1, true);
+        instance.task_results.insert(1, TaskOutcome::Succeeded);
         let generation = instance.run_completion.generation();
         assert!(
             instance.is_running(),
@@ -555,12 +608,13 @@ pub enum TaskStatus {
     Running,
     Succeeded,
     Failed,
+    Cancelled,
 }
 
 /// 任务运行状态（后端管理，作为单一真相来源）
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TaskRunState {
-    /// selectedTaskId → status ("idle"/"pending"/"running"/"succeeded"/"failed")
+    /// selectedTaskId → status ("idle"/"pending"/"running"/"succeeded"/"failed"/"cancelled")
     pub statuses: HashMap<String, String>,
     /// maaTaskId → selectedTaskId
     pub mappings: HashMap<i64, String>,
@@ -623,8 +677,9 @@ pub struct InstanceRuntime {
     pub task_run_state: TaskRunState,
     /// 本轮任务真正空闲并完成 Agent 注销后才允许开始下一轮。
     pub run_completion: Arc<super::run_completion::RunCompletion>,
-    /// MaaTaskId → succeeded；不依赖可选的 UI selected_task_id 映射。
-    pub task_results: HashMap<i64, bool>,
+    /// MaaTaskId → 终态；不依赖可选的 UI selected_task_id 映射。
+    pub task_results: HashMap<i64, TaskOutcome>,
+    /// fork 扩展：本轮队列的第一个真正启动任务只发一次 Started 事件。
     pub(super) first_task_started: bool,
     /// A rejected post_task is part of this queue's result even without an ID.
     pub submission_failed: bool,
@@ -684,6 +739,18 @@ impl InstanceRuntime {
         match self.queue_result()? {
             true if self.task_run_state.pending_task_ids.is_empty() => None,
             true => Some(TaskRunEvent::Succeeded),
+            // 提交被拒优先归因给失败的 submission，保持前端失败台词可区分。
+            false if self.submission_failed => Some(TaskRunEvent::Failed),
+            // MaaFramework 6 新增的取消终态在 MXU 里没有独立事件，映射为 stopped，
+            // 避免皮肤把“取消”误报成失败。
+            false
+                if self
+                    .task_results
+                    .values()
+                    .any(|outcome| *outcome == TaskOutcome::Cancelled) =>
+            {
+                Some(TaskRunEvent::Stopped)
+            }
             false => Some(TaskRunEvent::Failed),
         }
     }
@@ -717,7 +784,7 @@ impl InstanceRuntime {
         self.stop_started_at = Some(Instant::now());
         for status in self.task_run_state.statuses.values_mut() {
             if status == "pending" || status == "running" {
-                *status = "failed".to_string();
+                *status = "cancelled".to_string();
             }
         }
         self.begin_completion(false)
@@ -873,12 +940,21 @@ pub struct ControllerPoolEntry {
     pub connection_id: i64,
 }
 
+#[derive(Default, PartialEq, Eq)]
+pub enum StartupTasks {
+    #[default]
+    Pending,
+    Started,
+    Restarting,
+}
+
 /// MaaFramework 运行时状态
 #[derive(Default)]
 pub struct MaaState {
     pub lib_dir: Mutex<Option<PathBuf>>,
     pub resource_dir: Mutex<Option<PathBuf>>,
     pub instances: Mutex<HashMap<String, InstanceRuntime>>,
+    pub startup_tasks: tokio::sync::Mutex<StartupTasks>,
     /// 前置程序停止请求（用于中断等待退出）
     pub pre_action_stop_requests: super::pre_action_stops::PreActionStops,
     /// Controller 连接池：相同配置的 Controller 复用同一个 MaaControllerHandle

@@ -59,12 +59,7 @@ export default {
 
   // 設定
   skin: {
-    route: 'タスク航路',
-    pondRoute: '水辺の小さなタスク道',
-    instances: 'インスタンス',
-    instruments: 'デバイスと画面',
-    deepseekScene: '白ごはん潜航艇',
-    naiwaScene: '奶蛙の池',
+    gugugagaScene: 'グーグーガーガの雪原',
     bbDubaiCharacterTitle: '月の管理AI',
     battleEditorShortcut: '編成・戦闘エディター',
     battleEditorOpenFailed:
@@ -109,7 +104,6 @@ export default {
         agent: 'タスク補助の Agent を起動できませんでした。「実行ログ」をご確認ください。',
       },
     },
-    taskCount: '{{count}} 件のタスクが有効',
     regionLabel: 'スキンの仲間',
     state: {
       idle: '待機中',
@@ -119,6 +113,7 @@ export default {
     },
     feed: '白ごはんをあげる',
     poke: '大笑いを再生',
+    cheer: '応援する',
     reducedMotion: '動きを減らしています',
   },
 
@@ -144,11 +139,12 @@ export default {
     themeSystem: 'システムに従う',
     skin: '内蔵スキン',
     skinHint:
-      '画面全体の配色、パネル、キャラクターシーン、アニメーションを切り替えます。デフォルトで元の外観に戻せます。',
+      'ワークスペースの配色とキャラクターステッカーを選べます。プレビューでキャラクターの動きを試せます。',
     skinAssetLicense: '素材の出典とライセンス',
     skinDefault: 'デフォルト',
     skinDeepseek: '青い太っちょクジラ',
     skinNaiwa: 'ナイワ',
+    skinGugugaga: 'グーグーガーガ',
     skinBbDubai: 'BBドバイ',
     skinBbDubaiAnimated: 'BBのアニメーションを再生',
     skinBbDubaiAnimatedHint:
@@ -398,6 +394,7 @@ export default {
       pending: '待機中',
       running: '実行中',
       succeeded: '完了',
+      cancelled: 'キャンセル済み',
       failed: '失敗',
     },
     // タスクの互換性
@@ -545,6 +542,19 @@ export default {
     connect: '接続',
     disconnect: '切断',
     selectDevice: 'デバイスを選択してください',
+    frameworkVersionRequired: 'この接続には MaaFramework {{version}} 以降が必要です',
+    deferredWindowDescription: 'StartApp でアプリを起動し、BindTarget でウィンドウを選択します。',
+    customControllerNotDeclared:
+      '選択したカスタムコントローラーはプロジェクトに定義されていません。',
+    customConfigInvalid:
+      'interface.json のカスタムコントローラーの library と config を確認してください。',
+    customLibraryInvalid:
+      'カスタムコントローラーには、プロジェクト内の読み取り可能なライブラリファイルを指定してください。',
+    iosCaptureMethodInvalid:
+      'iOS の画面取得には Stream または ScreenshotService を指定します。| またはコンマで組み合わせられます。',
+    iosToolkitRequired:
+      'iOS デバイスを検索するには、MaaFramework と同じ場所に MaaToolkit をインストールしてください。',
+    deferredWindow: 'ウィンドウを後でバインド',
     selectWindow: 'ウィンドウを選択してください',
     noDevices: 'デバイスが見つかりません',
     noWindows: 'ウィンドウが見つかりません',
@@ -616,6 +626,27 @@ export default {
     expand: '上部パネルを展開',
     collapse: '上部パネルを折りたたむ',
     scrollToLogs: 'ログを表示',
+    // 运行历史记录
+    history: {
+      title: '履歴',
+      empty: '履歴はありません',
+      loadFailed: '履歴の読み込みに失敗しました',
+      back: '戻る',
+      today: '今日',
+      yesterday: '昨日',
+      stopped: '停止済み',
+      notRun: '未実行',
+      prelude: '準備',
+      other: 'その他',
+      logCount: '{{count}} 件',
+      expandAll: 'すべて展開',
+      collapseAll: 'すべて折りたたむ',
+      durationHours: '{{h}}時間{{m}}分',
+      durationMinutes: '{{m}}分{{s}}秒',
+      durationSeconds: '{{s}}秒',
+      clear: '履歴を消去',
+      clearConfirm: 'このインスタンスの履歴をすべて消去しますか？この操作は元に戻せません。',
+    },
     // ログメッセージ
     messages: {
       // 接続メッセージ
@@ -633,6 +664,7 @@ export default {
       // タスクメッセージ
       taskStarting: 'タスクを開始: {{name}}',
       taskSucceeded: 'タスクが完了しました: {{name}}',
+      taskCancelled: 'タスクをキャンセルしました: {{name}}',
       taskFailed: 'タスクが失敗しました: {{name}}',
       stopTask: 'タスクを停止',
       // スケジュールメッセージ
@@ -760,7 +792,7 @@ export default {
   // ウェルカムダイアログ
   welcome: {
     dismiss: '了解しました',
-    viewAgain: 'ウェルカムメッセージを表示',
+    viewAgain: 'お知らせを表示',
   },
 
   // 新規ユーザーガイド
@@ -854,6 +886,11 @@ export default {
     later: '後で通知',
     dismiss: 'このバージョンをスキップ',
     noReleaseNotes: 'リリースノートはありません',
+    viewReleaseNotes: '現在のバージョンのリリースノートを表示',
+    hideReleaseNotes: 'リリースノートを閉じる',
+    loadingReleaseNotes: 'リリースノートを取得中...',
+    loadReleaseNotesFailed:
+      'リリースノートの取得に失敗しました。ネットワーク接続を確認してください',
     checkFailed: '更新の確認に失敗しました',
     checkFailedHint: 'ネットワーク接続を確認して再試行してください',
     downloading: 'ダウンロード中',

@@ -40,12 +40,14 @@ import { normalizeAgentConfigs } from '@/types/interface';
 import {
   buildDesktopWindowControllerConfig,
   buildLinuxControllerConfig,
+  buildCustomControllerConfig,
   getDesktopWindowFilters,
   findMatchingAdbDevice,
   getLinuxDeviceName,
   getLinuxDiscoveryNeeds,
   isDesktopWindowControllerType,
 } from '@/utils/controller';
+import { buildIosControllerConfig } from '@/utils/iosController';
 import { buildPlayCoverControllerConfig } from '@/utils/playCoverController';
 import { SchedulePanel } from './SchedulePanel';
 import type {
@@ -59,6 +61,9 @@ import { resolveI18nText } from '@/services/contentResolver';
 import { getInterfaceLangKey } from '@/i18n';
 import { PermissionModal } from './toolbar/PermissionModal';
 import { ScheduleButton } from './toolbar/ScheduleButton';
+import { BuiltinSkinCompanion } from './skins/BuiltinSkinCompanion';
+import { BbDubaiEditorShortcut } from './skins/BbDubaiEditorShortcut';
+import { useHasBattleEditor } from './skins/useBattleEditor';
 import {
   startGlobalCallbackListener,
   waitForCtrlResult,
@@ -66,6 +71,7 @@ import {
 } from '@/components/connection/callbackCache';
 import { scheduleService } from '@/services/scheduleService';
 import { stopInstanceTasks } from '@/services/taskStopService';
+import { SHOW_RUN_LOGS_EVENT } from '@/services/runHistoryService';
 import { taskStartService, type TaskStartOptions } from '@/services/taskStartService';
 import { isTaskSelectedForRun, filterTasksForRun } from '@/utils/taskRunFilter';
 import { isTauri } from '@/utils/paths';
@@ -158,6 +164,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
   const { t } = useTranslation();
   const {
     getActiveInstance,
+    currentPage,
     selectAllTasks,
     collapseAllTasks,
     updateInstance,
@@ -192,7 +199,11 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
     tcpCompatMode,
     // MaaFramework 版本
     maaVersion,
+    // 皮肤
+    skinId,
   } = useAppStore();
+
+  const hasBattleEditor = useHasBattleEditor();
 
   const [isStarting, setIsStarting] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
@@ -325,13 +336,19 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
    * @param options 启动选项
    * @returns 是否成功启动
    */
-  const startTasksForInstance = useCallback(
+  const runStartTasksForInstance = useCallback(
     async (targetInstance: Instance, options?: TaskStartOptions): Promise<boolean> => {
-      const { schedulePolicyName, onPhaseChange, startFromTaskId, singleTaskId } = options || {};
+      const { schedulePolicyName, onPhaseChange, startFromTaskId, singleTaskId, startupRun } =
+        options || {};
       const targetId = targetInstance.id;
       const targetTasks = targetInstance.selectedTasks || [];
       lastStartCancelledRef.current = false;
       let failureStage: 'controller' | 'resource' | undefined;
+
+      // 启动过程（连接、失败原因等）都输出在运行日志里，先切回运行日志
+      window.dispatchEvent(
+        new CustomEvent(SHOW_RUN_LOGS_EVENT, { detail: { instanceId: targetId } }),
+      );
 
       const failStart = (reason: string): false => {
         const message = `${t('taskList.autoConnect.startFailed')}: ${reason}`;
@@ -448,6 +465,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
         (savedDevice.adbDeviceName ||
           savedDevice.windowName ||
           savedDevice.wlrSocketPath ||
+          savedDevice.iosUdid ||
           savedDevice.playcoverAddress),
       );
       if (!controller) {
@@ -620,7 +638,10 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             }
 
             // 所有前置程序执行完毕后，等待设备/窗口就绪再连接
-            const shouldWaitAfterPreActions = preActionExecuted && !!controller;
+            const shouldWaitAfterPreActions =
+              preActionExecuted &&
+              !!controller &&
+              !(controller.type === 'Win32' && savedDevice?.deferredWin32Target);
             if (shouldWaitAfterPreActions && controller) {
               const controllerType = controller.type;
               const isWindowType = isDesktopWindowControllerType(controllerType);
@@ -786,7 +807,22 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
           let deviceName = '';
           let targetType: 'device' | 'window' = 'device';
 
-          if (canUseSavedDevice && savedDevice && controllerType) {
+          if (controller?.type === 'IOS') {
+            const udid =
+              controller.ios?.udid ||
+              savedDevice?.iosUdid ||
+              (await maaService.findIosDevices(controller.ios))[0]?.udid;
+            if (!udid) return failStart(t('taskList.autoConnect.noDeviceFound'));
+            config = buildIosControllerConfig(controller, udid);
+            deviceName = udid;
+          } else if (controller?.type === 'Win32' && savedDevice?.deferredWin32Target) {
+            config = buildDesktopWindowControllerConfig(controller, 0);
+            deviceName = t('controller.deferredWindow');
+            targetType = 'window';
+          } else if (controller?.type === 'Custom') {
+            config = buildCustomControllerConfig(controller);
+            deviceName = controller.name;
+          } else if (canUseSavedDevice && savedDevice && controllerType) {
             // 有保存的设备配置，地址优先匹配，兼容旧配置按名称匹配
             log.info(`实例 ${targetInstance.name}: 自动连接已保存的设备...`);
             onPhaseChange?.('searching');
@@ -943,6 +979,8 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             // Only this globally unique action ID can complete this connection.
             connectResult = (await waitForCtrlResult(ctrlId)) === 'succeeded';
             if (connectResult) {
+              if (config.type === 'IOS')
+                useAppStore.getState().setInstanceSavedDevice(targetId, { iosUdid: config.udid });
               setInstanceConnectionStatus(targetId, 'Connected');
             }
           }
@@ -1122,6 +1160,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
             useAppStore.getState().globalOptionValues,
             projectInterface?.option ?? {},
           ),
+          startupRun,
         );
 
         startedTaskIds.forEach((maaTaskId, index) => {
@@ -1241,6 +1280,20 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       throwIfPreActionStopped,
       waitWithStopCheck,
     ],
+  );
+
+  // 启动流程中 isRunning 尚未置位，从第一个异步检查起就标记启动中，阻止自动安装更新替换文件
+  const startTasksForInstance = useCallback(
+    async (targetInstance: Instance, options?: TaskStartOptions): Promise<boolean> => {
+      const { beginInstanceStarting, endInstanceStarting } = useAppStore.getState();
+      beginInstanceStarting(targetInstance.id);
+      try {
+        return await runStartTasksForInstance(targetInstance, options);
+      } finally {
+        endInstanceStarting(targetInstance.id);
+      }
+    },
+    [runStartTasksForInstance],
   );
 
   // 调度服务：使用 ref 保持回调始终指向最新闭包
@@ -1383,6 +1436,8 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       // isStarting 是 state，disabled 要等重新渲染才生效，挡不住同一 tick 内的连点
       if (startingRef.current) return;
       startingRef.current = true;
+      // 权限检查也是异步的，提前标记启动中，避免检查期间下载完成触发自动安装
+      useAppStore.getState().beginInstanceStarting(instance.id);
 
       try {
         // 检查是否需要管理员权限
@@ -1415,6 +1470,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
         log.error('启动前检查异常:', err);
       } finally {
         startingRef.current = false;
+        useAppStore.getState().endInstanceStarting(instance.id);
       }
     }
   };
@@ -1461,6 +1517,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       try {
         const success = await startTasksForInstance(currentInstance, {
           onPhaseChange: setAutoConnectPhase,
+          startupRun: detail?.source === 'autostart',
         });
         if (isHotkey && success) {
           addLog(currentInstance.id, {
@@ -1630,6 +1687,8 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
 
       {/* 右侧执行按钮组 */}
       <div className="flex items-center gap-2 relative">
+        {currentPage === 'main' && <BuiltinSkinCompanion />}
+        {skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri() && <BbDubaiEditorShortcut />}
         {/* 定时执行按钮和状态气泡 */}
         <ScheduleButton
           enabledCount={instance?.schedulePolicies?.filter((p) => p.enabled).length || 0}
@@ -1654,6 +1713,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
         {/* 开始/停止按钮 */}
         <button
           data-role="start-stop-button"
+          data-skin-slot="start-button"
           onClick={handleStartStop}
           disabled={isDisabled || isStopping || (isStarting && !isStartStopRunning)}
           className={clsx(

@@ -18,16 +18,29 @@ const FAILURE_KEYS: Record<TaskFailureReason, string> = {
 
 type RandomLineKind = keyof typeof LINE_COUNTS;
 type LineKind = RandomLineKind | 'start' | 'success' | 'failure';
-type Line = { kind: LineKind; key: string; instanceId: string | null };
 
-export function BbDubaiDialogue({ pageVisible }: { pageVisible: boolean }) {
-  const { t } = useTranslation();
+export interface BbDubaiLine {
+  kind: LineKind;
+  key: string;
+  instanceId: string | null;
+}
+
+interface BbDubaiDialogue {
+  line: BbDubaiLine | null;
+  talk: () => void;
+}
+
+/**
+ * BB 的台词轮播。挂载点从旧的场景立绘移到工具栏头像与装饰槽，
+ * 状态来源仍是 fork 的任务四态事件（started/succeeded/failed/stopped）。
+ */
+export function useBbDubaiDialogue(pageVisible: boolean): BbDubaiDialogue {
   const activeInstanceId = useAppStore((state) => state.activeInstanceId);
   const taskRunning = useAppStore((state) =>
     state.instances.some((instance) => instance.isRunning),
   );
   const [focused, setFocused] = useState(() => document.hasFocus());
-  const [line, setLine] = useState<Line | null>(null);
+  const [line, setLine] = useState<BbDubaiLine | null>(null);
   const [idleRevision, setIdleRevision] = useState(0);
   const lastLines = useRef<Partial<Record<RandomLineKind, number>>>({});
   const nextClickAt = useRef(0);
@@ -128,33 +141,28 @@ export function BbDubaiDialogue({ pageVisible }: { pageVisible: boolean }) {
     return () => window.clearTimeout(timer);
   }, [line]);
 
-  function talk() {
+  const talk = useCallback(() => {
     const now = performance.now();
     if (now < nextClickAt.current) return;
     nextClickAt.current = now + CLICK_COOLDOWN_MS;
     setIdleRevision((revision) => revision + 1);
     showRandomLine('click');
-  }
+  }, [showRandomLine]);
 
   const visibleLine =
     inForeground && line?.instanceId === activeInstanceId && (line.kind !== 'idle' || !taskRunning)
       ? line
       : null;
 
+  return { line: visibleLine, talk };
+}
+
+/** 对白气泡：由工具栏头像触发，短句 5s 后自动消失。 */
+export function BbDubaiBubble({ line }: { line: BbDubaiLine | null }) {
+  const { t } = useTranslation();
   return (
-    <>
-      <button
-        type="button"
-        className="bb-dubai-dialogue-trigger"
-        data-bb-dialogue-trigger
-        aria-label={t('skin.bbDubaiDialogue.trigger')}
-        onClick={talk}
-      >
-        <span>{t('skin.bbDubaiDialogue.trigger')}</span>
-      </button>
-      <div className="bb-dubai-dialogue" role="status" data-bb-dialogue={visibleLine?.kind}>
-        {visibleLine && t(`skin.bbDubaiDialogue.${visibleLine.key}`)}
-      </div>
-    </>
+    <div className="bb-dubai-dialogue" role="status" data-bb-dialogue={line?.kind}>
+      {line && t(`skin.bbDubaiDialogue.${line.key}`)}
+    </div>
   );
 }

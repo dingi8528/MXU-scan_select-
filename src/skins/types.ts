@@ -1,12 +1,14 @@
 /** Reviewed skins bundled with MXU; configuration cannot name external content. */
-export const builtinSkinIds = [
+export const BUILTIN_SKIN_IDS = [
   'default',
   'deepseek',
   'naiwa',
+  'gugugaga',
   'bb-dubai',
   'bb-dubai-purple',
 ] as const;
-export type BuiltinSkinId = (typeof builtinSkinIds)[number];
+
+export type BuiltinSkinId = (typeof BUILTIN_SKIN_IDS)[number];
 
 // The blue theme keeps its original saved ID when its display name changes.
 export const lunarSkinNames = {
@@ -20,7 +22,22 @@ export function isLunarSkin(value: unknown): value is LunarSkinId {
   return value === 'bb-dubai' || value === 'bb-dubai-purple';
 }
 
+/**
+ * Settings labels per skin. Kept as an explicit map because two layouts share
+ * saved IDs whose display names changed; a `skin${Id}` formula cannot express that.
+ */
+export const SKIN_LABEL_KEYS: Record<BuiltinSkinId, string> = {
+  default: 'settings.skinDefault',
+  deepseek: 'settings.skinDeepseek',
+  naiwa: 'settings.skinNaiwa',
+  gugugaga: 'settings.skinGugugaga',
+  'bb-dubai': 'settings.skinChaldeaCommand',
+  'bb-dubai-purple': 'settings.skinBbDubai',
+};
+
 /** Old configurations and unrecognized skin identifiers use the standard interface. */
 export function normalizeBuiltinSkinId(value: unknown): BuiltinSkinId {
-  return builtinSkinIds.find((id) => id === value) ?? 'default';
+  return BUILTIN_SKIN_IDS.find((id) => id === value) ?? 'default';
 }
+
+export type SkinDecorSlot = 'tasks' | 'screenshot' | 'logs';

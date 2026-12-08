@@ -64,12 +64,7 @@ export default {
 
   // Settings
   skin: {
-    route: 'Mission route',
-    pondRoute: 'A little path through the day',
-    instances: 'Instances',
-    instruments: 'Devices and screen',
-    deepseekScene: 'The rice submarine',
-    naiwaScene: 'Naiwa’s pond',
+    gugugagaScene: 'Gugugaga’s snowfield',
     bbDubaiCharacterTitle: 'Lunar Management AI',
     battleEditorShortcut: 'Team & Battle Editor',
     battleEditorOpenFailed:
@@ -114,7 +109,6 @@ export default {
         agent: 'The task helper (Agent) couldn’t start. Please check Logs.',
       },
     },
-    taskCount: '{{count}} tasks enabled',
     regionLabel: 'Skin companion',
     state: {
       idle: 'Idle',
@@ -124,6 +118,7 @@ export default {
     },
     feed: 'Feed rice',
     poke: 'Play laughter',
+    cheer: 'Cheer on',
     reducedMotion: 'Motion reduced',
   },
 
@@ -149,11 +144,12 @@ export default {
     themeSystem: 'System',
     skin: 'Built-in Skins',
     skinHint:
-      'Change the entire workspace palette, panels, character scene and motion. Default restores the standard appearance.',
+      'Choose a color palette and character stickers for your workspace. Try the character’s action in the preview.',
     skinAssetLicense: 'Asset source and license',
     skinDefault: 'Default',
     skinDeepseek: 'Blue Fat Fish',
     skinNaiwa: 'Naiwa',
+    skinGugugaga: 'Gugugaga',
     skinBbDubai: 'BB Dubai',
     skinBbDubaiAnimated: 'Play BB’s animation',
     skinBbDubaiAnimatedHint:
@@ -408,6 +404,7 @@ export default {
       pending: 'Pending',
       running: 'Running',
       succeeded: 'Completed',
+      cancelled: 'Cancelled',
       failed: 'Failed',
     },
     // Task compatibility
@@ -554,6 +551,17 @@ export default {
     connect: 'Connect',
     disconnect: 'Disconnect',
     selectDevice: 'Select a device',
+    frameworkVersionRequired: 'This connection requires MaaFramework {{version}} or later',
+    deferredWindowDescription: 'Start the app with StartApp and select its window with BindTarget.',
+    customControllerNotDeclared: 'This project does not declare the selected custom controller.',
+    customConfigInvalid:
+      'Check the custom controller’s library and config fields in interface.json.',
+    customLibraryInvalid:
+      'The custom controller library must be a readable file inside the installed project.',
+    iosCaptureMethodInvalid:
+      'Use Stream or ScreenshotService for iOS capture, or combine them with | or a comma.',
+    iosToolkitRequired: 'Install MaaToolkit alongside MaaFramework to discover iOS devices.',
+    deferredWindow: 'Bind the window during the task',
     selectWindow: 'Select a window',
     noDevices: 'No devices found',
     noWindows: 'No windows found',
@@ -623,6 +631,27 @@ export default {
     expand: 'Expand panels above',
     collapse: 'Collapse panels above',
     scrollToLogs: 'View logs',
+    // 运行历史记录
+    history: {
+      title: 'History',
+      empty: 'No history yet',
+      loadFailed: 'Failed to load history',
+      back: 'Back',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      stopped: 'Stopped',
+      notRun: 'Not run',
+      prelude: 'Preparation',
+      other: 'Other',
+      logCount: '{{count}} logs',
+      expandAll: 'Expand all',
+      collapseAll: 'Collapse all',
+      durationHours: '{{h}}h {{m}}m',
+      durationMinutes: '{{m}}m {{s}}s',
+      durationSeconds: '{{s}}s',
+      clear: 'Clear history',
+      clearConfirm: 'Clear all history for this instance? This cannot be undone.',
+    },
     // Log messages
     messages: {
       // Connection messages
@@ -640,6 +669,7 @@ export default {
       // Task messages
       taskStarting: 'Task started: {{name}}',
       taskSucceeded: 'Task completed: {{name}}',
+      taskCancelled: 'Task cancelled: {{name}}',
       taskFailed: 'Task failed: {{name}}',
       stopTask: 'Stop Task',
       // Schedule messages
@@ -767,7 +797,7 @@ export default {
   // Welcome dialog
   welcome: {
     dismiss: 'Got it',
-    viewAgain: 'View welcome message',
+    viewAgain: 'View announcements',
   },
 
   // Onboarding
@@ -860,6 +890,10 @@ export default {
     later: 'Remind Later',
     dismiss: 'Skip This Version',
     noReleaseNotes: 'No release notes available',
+    viewReleaseNotes: 'View release notes for the current version',
+    hideReleaseNotes: 'Hide release notes',
+    loadingReleaseNotes: 'Loading release notes...',
+    loadReleaseNotesFailed: 'Failed to load release notes. Please check your network and try again',
     checkFailed: 'Failed to check for updates',
     checkFailedHint: 'Please check your network connection and try again',
     downloading: 'Downloading',
