@@ -15,7 +15,7 @@ import gugugagaCheer from '@/assets/skins/gugugaga-cheer.webp';
 import gugugagaLaugh from '@/assets/skins/gugugaga-laugh.webp';
 import gugugagaSad from '@/assets/skins/gugugaga-sad.webp';
 import { isLunarSkin } from '@/skins/types';
-import { BbDubaiCompanion } from './BbDubaiCompanion';
+import { BbDubaiMasthead } from './BbDubaiMasthead';
 import { getSkinTaskState } from './state';
 import { useSkinMotion } from './useSkinMotion';
 import './skins.css';
@@ -46,15 +46,7 @@ export function BuiltinSkinCompanion({ preview = false }: { preview?: boolean })
   const skinId = useAppStore((state) => state.skinId);
   const instanceId = useAppStore((state) => state.activeInstanceId);
   if (skinId === 'default') return null;
-  if (isLunarSkin(skinId)) {
-    return (
-      <BbDubaiCompanion
-        key={`${skinId}:${preview ? 'preview' : instanceId}`}
-        skinId={skinId}
-        preview={preview}
-      />
-    );
-  }
+  if (isLunarSkin(skinId)) return preview ? <BbDubaiMasthead key={skinId} preview /> : null;
   if (!preview && skinId === 'gugugaga') return null;
   return (
     <SkinScene

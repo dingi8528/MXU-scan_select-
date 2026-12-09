@@ -1,19 +1,9 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type PropsWithChildren,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { maaService } from '@/services/maaService';
 import { useAppStore } from '@/stores/appStore';
 import type { TaskFailureReason } from '@/types/maa';
 import { loggers } from '@/utils/logger';
-import { isLunarSkin } from '@/skins/types';
-import { useSkinMotion } from './useSkinMotion';
 
 const IDLE_INTERVAL_MS = 20_000;
 const LINE_DURATION_MS = 5_000;
@@ -40,27 +30,7 @@ interface BbDubaiDialogue {
   talk: () => void;
 }
 
-const BbDubaiDialogueContext = createContext<BbDubaiDialogue | null>(null);
-
-export function BbDubaiDialogueProvider({ children }: PropsWithChildren) {
-  const active = useAppStore(
-    (state) => isLunarSkin(state.skinId) && state.currentPage === 'main' && !state.dashboardView,
-  );
-  const { pageVisible } = useSkinMotion();
-  const dialogue = useBbDubaiDialogue(pageVisible, active);
-  return (
-    <BbDubaiDialogueContext.Provider value={active ? dialogue : null}>
-      {children}
-    </BbDubaiDialogueContext.Provider>
-  );
-}
-
-export function useMainBbDubaiDialogue() {
-  return useContext(BbDubaiDialogueContext);
-}
-
-/** 主界面共享一组对白状态，同一任务事件只弹出一个气泡。 */
-export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubaiDialogue {
+export function useBbDubaiDialogue(pageVisible: boolean, preview = false): BbDubaiDialogue {
   const activeInstanceId = useAppStore((state) => state.activeInstanceId);
   const taskRunning = useAppStore((state) =>
     state.instances.some((instance) => instance.isRunning),
@@ -70,10 +40,9 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
   const [idleRevision, setIdleRevision] = useState(0);
   const lastLines = useRef<Partial<Record<RandomLineKind, number>>>({});
   const nextClickAt = useRef(0);
-  const inForeground = active && pageVisible && focused;
+  const inForeground = pageVisible && focused;
 
   useEffect(() => {
-    if (!active) return;
     const updateFocus = () => setFocused(document.hasFocus());
     updateFocus();
     window.addEventListener('focus', updateFocus);
@@ -82,7 +51,7 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
       window.removeEventListener('focus', updateFocus);
       window.removeEventListener('blur', updateFocus);
     };
-  }, [active]);
+  }, []);
 
   const showLine = useCallback((kind: LineKind, key: string) => {
     setLine({ kind, key, instanceId: useAppStore.getState().activeInstanceId });
@@ -110,7 +79,7 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
   }, [activeInstanceId]);
 
   useEffect(() => {
-    if (!active) return;
+    if (preview) return;
     let disposed = false;
     let unsubscribe: (() => void) | undefined;
     void maaService
@@ -155,7 +124,7 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
       disposed = true;
       unsubscribe?.();
     };
-  }, [active, showLine]);
+  }, [preview, showLine]);
 
   useEffect(() => {
     if (!inForeground || taskRunning) return;
@@ -170,13 +139,12 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
   }, [line]);
 
   const talk = useCallback(() => {
-    if (!active) return;
     const now = performance.now();
     if (now < nextClickAt.current) return;
     nextClickAt.current = now + CLICK_COOLDOWN_MS;
     setIdleRevision((revision) => revision + 1);
     showRandomLine('click');
-  }, [active, showRandomLine]);
+  }, [showRandomLine]);
 
   const visibleLine =
     inForeground && line?.instanceId === activeInstanceId && (line.kind !== 'idle' || !taskRunning)
@@ -186,7 +154,7 @@ export function useBbDubaiDialogue(pageVisible: boolean, active = true): BbDubai
   return { line: visibleLine, talk };
 }
 
-/** 对白气泡：由主界面立绘或工具栏头像触发，短句 5s 后自动消失。 */
+/** 对白气泡：由立绘或预览的对话按钮触发，短句 5s 后自动消失。 */
 export function BbDubaiBubble({ line }: { line: BbDubaiLine | null }) {
   const { t } = useTranslation();
   return (
