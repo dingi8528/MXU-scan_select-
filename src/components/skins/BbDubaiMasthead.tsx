@@ -32,7 +32,8 @@ export function BbDubaiMasthead() {
   if (!isLunarSkin(skinId)) return null;
 
   const taskState = getSkinTaskState(running, status);
-  const showEditor = skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri();
+  // 两套 BB 皮肤都提供编队编辑器入口（蓝金静态款此前漏了）
+  const showEditor = hasBattleEditor && isTauri();
 
   return (
     <header className="bb-masthead" data-skin-slot="skin-masthead" data-task-state={taskState}>

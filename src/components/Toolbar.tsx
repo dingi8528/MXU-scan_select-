@@ -13,6 +13,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
+import { isLunarSkin } from '@/skins/types';
 import { isTaskCompatible } from '@/stores/helpers';
 import { maaService, controllerErrorMessage } from '@/services/maaService';
 import { preservesTaskRun } from '@/utils/taskErrors';
@@ -1690,7 +1691,7 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       {/* 右侧执行按钮组 */}
       <div className="flex items-center gap-2 relative">
         {currentPage === 'main' && <BuiltinSkinCompanion />}
-        {isMobile && skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri() && (
+        {isMobile && isLunarSkin(skinId) && hasBattleEditor && isTauri() && (
           <BbDubaiEditorShortcut />
         )}
         {/* 定时执行按钮和状态气泡 */}
