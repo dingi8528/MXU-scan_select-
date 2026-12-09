@@ -3,13 +3,13 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/stores/appStore';
 import { isLunarSkin, lunarSkinNames, type LunarSkinId } from '@/skins/types';
 import { BbDubaiArt } from './BbDubaiArt';
-import { BbDubaiBubble, useBbDubaiDialogue } from './BbDubaiDialogue';
+import { BbDubaiBubble, useBbDubaiDialogue, useMainBbDubaiDialogue } from './BbDubaiDialogue';
 import { getSkinTaskState } from './state';
 import { useSkinMotion } from './useSkinMotion';
 import './bb-dubai.css';
 
 /**
- * BB 在新皮肤架构下的形态：工具栏头像 + 对白气泡（桌面），
+ * BB 在工具栏提供头像入口，台词显示在主界面顶栏。
  * 设置页预览则是一张带立绘的卡片。旧场景布局已由上游删除。
  */
 export function BbDubaiCompanion({ skinId, preview }: { skinId?: LunarSkinId; preview: boolean }) {
@@ -28,7 +28,8 @@ export function BbDubaiCompanion({ skinId, preview }: { skinId?: LunarSkinId; pr
   const lunarSkinId = isLunarSkin(resolvedSkinId) ? resolvedSkinId : 'bb-dubai-purple';
   const taskState = preview ? 'idle' : getSkinTaskState(running, status);
   const motionReduced = reduced || systemReduced;
-  const { line, talk } = useBbDubaiDialogue(pageVisible);
+  const { line, talk } = useBbDubaiDialogue(pageVisible, preview);
+  const dialogue = useMainBbDubaiDialogue();
   const label = t(lunarSkinNames[lunarSkinId]);
 
   if (!preview) {
@@ -42,11 +43,10 @@ export function BbDubaiCompanion({ skinId, preview }: { skinId?: LunarSkinId; pr
           data-builtin-skin={lunarSkinId}
           data-task-state={taskState}
           data-reduced-motion={motionReduced}
-          onClick={talk}
+          onClick={dialogue?.talk}
         >
           <BbDubaiArt animated={false} className="bb-dubai-avatar__art" />
         </button>
-        <BbDubaiBubble line={line} />
       </div>
     );
   }

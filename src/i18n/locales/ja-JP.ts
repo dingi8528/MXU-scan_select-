@@ -105,6 +105,7 @@ export default {
       },
     },
     instanceNav: 'インスタンス',
+    taskCount: '{{count}} 件のタスクが有効',
     regionLabel: 'スキンの仲間',
     state: {
       idle: '待機中',

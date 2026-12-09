@@ -103,6 +103,7 @@ export default {
       },
     },
     instanceNav: '執行個體導覽',
+    taskCount: '{{count}} 項任務已啟用',
     regionLabel: '造型夥伴',
     state: {
       idle: '待命中',

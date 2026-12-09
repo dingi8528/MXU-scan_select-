@@ -110,6 +110,7 @@ export default {
       },
     },
     instanceNav: 'Instances',
+    taskCount: '{{count}} tasks enabled',
     regionLabel: 'Skin companion',
     state: {
       idle: 'Idle',
