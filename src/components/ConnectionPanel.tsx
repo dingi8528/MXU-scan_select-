@@ -1460,6 +1460,7 @@ export function ConnectionPanel() {
     <div
       id="connection-panel"
       data-skin-slot="connection"
+      data-expanded={connectionPanelExpanded}
       className="bg-bg-secondary rounded-lg ring-1 ring-inset ring-border overflow-hidden"
     >
       {/* 标题栏（可点击折叠） */}

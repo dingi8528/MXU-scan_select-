@@ -104,6 +104,7 @@ export default {
       },
     },
     instanceNav: '인스턴스',
+    taskCount: '활성 작업 {{count}}개',
     regionLabel: '스킨 친구',
     state: {
       idle: '대기 중',

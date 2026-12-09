@@ -20,6 +20,8 @@ import {
 import { BackgroundOverlay } from '@/components/BackgroundOverlay';
 import { BuiltinSkinShell } from '@/components/skins/BuiltinSkinShell';
 import { BbDubaiMasthead } from '@/components/skins/BbDubaiMasthead';
+import { BbDubaiDialogueProvider } from '@/components/skins/BbDubaiDialogue';
+import { BbDubaiTaskHeading } from '@/components/skins/BbDubaiTaskHeading';
 import { isLunarSkin } from '@/skins/types';
 import { isAllowedSettingsHotkey } from '@/components/FormControls';
 import type { BadPathType } from '@/components';
@@ -313,7 +315,8 @@ function AppContent() {
   );
 
   // BB迪拜 皮肤在桌面端使用纵向实例导航 + 顶部 masthead（新装饰架构，不再有场景布局）
-  const lunarLayout = isLunarSkin(skinId) && !isMobile;
+  const lunarSkin = isLunarSkin(skinId);
+  const lunarLayout = lunarSkin && !isMobile;
 
   // 转换背景图片为 Blob URL
   useEffect(() => {
@@ -409,13 +412,18 @@ function AppContent() {
   }, [setDashboardView]);
 
   const isResizingRef = useRef(false);
+  const lunarSidebarDrag = useRef<{ workspace: HTMLElement; offset: number } | null>(null);
 
   // 调整右侧面板宽度
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!isResizingRef.current) return;
 
-      const newWidth = document.body.clientWidth - e.clientX;
+      const drag = lunarSidebarDrag.current;
+      const rightEdge = drag
+        ? drag.workspace.getBoundingClientRect().right - drag.offset
+        : document.body.clientWidth;
+      const newWidth = rightEdge - e.clientX;
       const store = useAppStore.getState();
 
       if (newWidth < 160) {
@@ -426,7 +434,9 @@ function AppContent() {
         // 最大宽度 = 窗口宽度 - 左侧最小宽度 - 分隔条宽度(约4px)
         const maxWidth = Math.min(800, document.body.clientWidth - MIN_LEFT_PANEL_WIDTH - 4);
         store.setRightPanelCollapsed(false);
-        const clampedWidth = Math.max(320, Math.min(maxWidth, newWidth));
+        const clampedWidth = drag
+          ? Math.max(240, Math.min(800, newWidth))
+          : Math.max(320, Math.min(maxWidth, newWidth));
         store.setRightPanelWidth(clampedWidth);
       }
     };
@@ -434,6 +444,7 @@ function AppContent() {
     const handleMouseUp = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
+        lunarSidebarDrag.current = null;
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
       }
@@ -448,16 +459,25 @@ function AppContent() {
     };
   }, []);
 
-  const handleResizeStart = useCallback((e: React.MouseEvent) => {
-    e.preventDefault(); // 防止选中文本
-    isResizingRef.current = true;
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  }, []);
+  const handleResizeStart = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.preventDefault(); // 防止选中文本
+      const workspace = lunarLayout ? e.currentTarget.parentElement : null;
+      const sidebar = workspace?.querySelector('[data-skin-slot="sidebar"]');
+      const panelEdge =
+        sidebar?.getBoundingClientRect().left ?? e.currentTarget.getBoundingClientRect().right;
+      lunarSidebarDrag.current = workspace ? { workspace, offset: panelEdge - e.clientX } : null;
+      isResizingRef.current = true;
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    },
+    [lunarLayout],
+  );
 
   // 允许其他组件触发同一套分隔条拖拽逻辑（例如 AddTaskPanel 顶部也可拖拽）
   useEffect(() => {
     const onExternalResizeStart = () => {
+      lunarSidebarDrag.current = null;
       isResizingRef.current = true;
       document.body.style.cursor = 'col-resize';
       document.body.style.userSelect = 'none';
@@ -2219,7 +2239,7 @@ function AppContent() {
           )}
 
           {/* BB迪拜：顶部 masthead（立绘/状态/编队入口） */}
-          {lunarLayout && !dashboardView && <BbDubaiMasthead />}
+          {lunarSkin && !dashboardView && <BbDubaiMasthead mobile={isMobile} />}
 
           {/* 中控台视图 */}
           {dashboardView ? (
@@ -2252,6 +2272,7 @@ function AppContent() {
                 </div>
 
                 {/* 任务列表 */}
+                {lunarSkin && <BbDubaiTaskHeading />}
                 <TaskList />
 
                 {/* 添加任务面板 */}
@@ -2301,10 +2322,12 @@ function AppContent() {
                 }}
               >
                 {/* 任务列表 */}
+                {lunarSkin && <BbDubaiTaskHeading />}
                 <TaskList />
 
                 {/* 添加任务面板 - 使用 grid 动画实现平滑展开/折叠 */}
                 <div
+                  data-skin-slot="task-picker"
                   className="grid transition-[grid-template-rows] duration-150 ease-out"
                   style={{ gridTemplateRows: showAddTaskPanel ? '1fr' : '0fr' }}
                 >
@@ -2336,6 +2359,7 @@ function AppContent() {
                 >
                   {/* 连接设置和实时截图（可折叠）- 使用 grid 动画 */}
                   <div
+                    data-skin-slot="sidebar-instruments"
                     className="grid transition-[grid-template-rows] duration-150 ease-out"
                     style={{ gridTemplateRows: sidePanelExpanded ? '1fr' : '0fr' }}
                   >
@@ -2364,7 +2388,9 @@ function AppContent() {
 export default function App() {
   return (
     <BuiltinSkinShell>
-      <AppContent />
+      <BbDubaiDialogueProvider>
+        <AppContent />
+      </BbDubaiDialogueProvider>
     </BuiltinSkinShell>
   );
 }

@@ -103,6 +103,7 @@ export default {
       },
     },
     instanceNav: '实例导航',
+    taskCount: '{{count}} 项任务已启用',
     regionLabel: '皮肤伙伴',
     state: {
       idle: '待机中',
