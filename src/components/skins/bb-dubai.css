@@ -20,7 +20,7 @@
   --bb-panel: #fbfdffed;
   --bb-grid: #448db012;
   --bb-glow: #b7a6e333;
-  --bb-rail-width: clamp(140px, 12vw, 176px);
+  --bb-rail-width: clamp(122px, 13vw, 176px);
   --bb-rail-start: #16496f;
   --bb-rail-end: #176993;
   --bb-hero-ink: #172f45;
@@ -69,7 +69,7 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai'] {
   --bb-panel: #fffdfdf4;
   --bb-grid: #82639b17;
   --bb-glow: #b999d748;
-  --bb-rail-width: clamp(140px, 12vw, 176px);
+  --bb-rail-width: clamp(122px, 13vw, 176px);
   --bb-rail-start: #34254f;
   --bb-rail-end: #654682;
   --bb-hero-ink: #34254f;
@@ -383,9 +383,10 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 .app-main--lunar {
   display: grid;
   grid-template-columns: var(--bb-rail-width) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  /* 与旧 scene 布局一致：masthead 行高 clamp(96px, 17vh, 152px) */
+  grid-template-rows: clamp(96px, 17vh, 152px) minmax(0, 1fr);
   gap: 10px;
-  padding: 10px;
+  padding: 12px 16px 14px;
   min-height: 0;
 }
 
@@ -472,7 +473,7 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
   max-width: none;
   min-width: 0;
   height: auto;
-  min-height: 34px;
+  min-height: 46px;
   border-right: 0;
   border-bottom: 1px solid #ffffff24;
   border-left: 2px solid transparent;
@@ -501,15 +502,7 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 }
 
 .app-main--lunar [data-skin-slot='tabs-project'] {
-  order: -1;
-  display: block;
-  padding: 12px 14px 6px;
-  color: #d3e6f4;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.9;
+  display: none;
 }
 
 .app-main--lunar [data-skin-slot='tabs-tools'] {
@@ -527,11 +520,10 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 .bb-masthead {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
   gap: 16px;
-  min-height: clamp(96px, 15vh, 150px);
-  padding: 12px 20px 14px 22px;
+  padding: 10px 22px;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 8px 18px 8px 8px;
@@ -539,8 +531,39 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
   box-shadow: var(--shadow-sm);
 }
 
+/* 蓝金：沿用旧场景的深蓝底 + 月轨 */
+[data-mxu-skin='bb-dubai'] .bb-masthead {
+  color: #f3f6ff;
+  border-color: var(--bb-gold);
+  border-radius: 6px 20px 6px 6px;
+  background:
+    url('../../assets/skins/moon-orbit.svg') right 43% / 72% auto no-repeat,
+    radial-gradient(ellipse at 84% 58%, #745bb257, transparent 48%),
+    linear-gradient(105deg, #13354d, #173455 51%, #30244f);
+}
+
+[data-mxu-skin='bb-dubai'] .bb-masthead h1 {
+  color: #f3f6ff;
+}
+
+[data-mxu-skin='bb-dubai'] .bb-masthead__kicker {
+  color: #d5e7f5;
+}
+
+[data-mxu-skin='bb-dubai'] .bb-masthead__kicker svg {
+  color: #ecd397;
+  background: #ffffff24;
+}
+
+[data-mxu-skin='bb-dubai'] .bb-masthead__status {
+  color: #e2f2ff;
+  border-color: #b9d4e75c;
+  background: #10293c80;
+}
+
 [data-mxu-skin='bb-dubai-purple'] .bb-masthead {
   color: var(--bb-hero-ink);
+  border-radius: 10px 22px 10px 10px;
   background:
     radial-gradient(ellipse at 86% 70%, var(--bb-hero-orbit), transparent 46%),
     repeating-linear-gradient(45deg, transparent 0 24px, var(--bb-grid) 24px 25px),
@@ -561,9 +584,10 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
   z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 6px;
   min-width: 0;
-  max-width: 62%;
+  max-width: 67%;
 }
 
 .bb-masthead__kicker {
@@ -593,10 +617,10 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 
 .bb-masthead h1 {
   color: var(--color-text-primary);
-  font-size: clamp(22px, 3vw, 34px);
+  font-size: clamp(21px, 3vw, 36px);
   font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: 0.02em;
+  line-height: 1.16;
+  letter-spacing: 0.025em;
 }
 
 [data-mxu-skin='bb-dubai-purple'] .bb-masthead h1 {
@@ -642,30 +666,82 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 
 .bb-masthead__art {
   position: absolute;
-  top: 0;
-  right: clamp(12px, 3.5vw, 64px);
-  height: 140%;
-  aspect-ratio: 1 / 1.3;
+  top: 2px;
+  right: clamp(36px, 10vw, 132px);
+  width: clamp(123px, 22vh, 198px);
+  aspect-ratio: 1 / 1.08;
+  z-index: 1;
   pointer-events: none;
 }
 
-[data-mxu-skin='bb-dubai-purple'] .bb-masthead__art::before {
-  content: '';
+[data-mxu-skin='bb-dubai-purple'] .bb-masthead__art {
+  aspect-ratio: 1 / 1.05;
+}
+
+/* 紫金：月亮光环，尺寸/偏移与旧场景一致 */
+[data-mxu-skin='bb-dubai-purple'] .bb-masthead__ring {
   position: absolute;
-  right: 8%;
-  top: 6%;
-  width: 76%;
+  z-index: 0;
+  top: 8px;
+  right: clamp(32px, calc(10vw - 4px), 128px);
+  width: clamp(131px, 23vh, 206px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--bb-gold);
   background: radial-gradient(circle at 52% 35%, var(--bb-moon-glow), var(--bb-moon-fill) 68%);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--bb-gold) 21%, transparent);
+  pointer-events: none;
+}
+
+/* 动效视频比静帧多露出一点左臂，按旧场景比例放大对齐 */
+[data-mxu-skin='bb-dubai-purple'] .bb-masthead__art video {
+  top: -1%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 115%;
+  height: auto;
+  translate: -50% 0;
+}
+
+/* 立绘角标（月之管理 AI） */
+.bb-masthead__tag {
+  position: absolute;
+  z-index: 2;
+  right: clamp(18px, 3vw, 40px);
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #e3c58b70;
+  border-radius: 3px;
+  background: #172040d6;
+  color: #f7dfad;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+}
+
+.bb-masthead__tag::before {
+  content: '';
+  width: 5px;
+  aspect-ratio: 1;
+  background: currentColor;
+  rotate: 45deg;
+}
+
+[data-mxu-skin='bb-dubai-purple'] .bb-masthead__tag {
+  border-color: #c6a567;
+  border-radius: 999px;
+  color: #f7dda0;
+  background: #432953;
 }
 
 @media (max-width: 900px) {
   .app-main--lunar {
-    padding: 6px;
-    gap: 6px;
+    padding: 8px 12px 10px;
+    gap: 8px;
   }
 
   .bb-masthead__copy {

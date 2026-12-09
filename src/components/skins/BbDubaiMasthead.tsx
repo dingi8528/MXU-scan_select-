@@ -51,6 +51,10 @@ export function BbDubaiMasthead() {
           {showEditor && <BbDubaiEditorShortcut />}
         </div>
       </div>
+      <span className="bb-masthead__ring" aria-hidden="true" />
+      <span className="bb-masthead__tag" aria-hidden="true">
+        {t('skin.bbDubaiCharacterTitle')}
+      </span>
       <div className="bb-masthead__art" aria-hidden="true">
         <BbDubaiArt animated />
       </div>
