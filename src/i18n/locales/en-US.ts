@@ -109,6 +109,7 @@ export default {
         agent: 'The task helper (Agent) couldn’t start. Please check Logs.',
       },
     },
+    instanceNav: 'Instances',
     regionLabel: 'Skin companion',
     state: {
       idle: 'Idle',

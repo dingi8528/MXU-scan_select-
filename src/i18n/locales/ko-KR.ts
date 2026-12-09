@@ -103,6 +103,7 @@ export default {
         agent: '작업 도우미(Agent)를 시작하지 못했어요. ‘실행 로그’를 확인해 주세요.',
       },
     },
+    instanceNav: '인스턴스',
     regionLabel: '스킨 친구',
     state: {
       idle: '대기 중',

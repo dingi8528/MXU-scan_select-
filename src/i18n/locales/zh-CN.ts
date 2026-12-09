@@ -102,6 +102,7 @@ export default {
         agent: '任务助手（Agent）未能启动。请查看「运行日志」。',
       },
     },
+    instanceNav: '实例导航',
     regionLabel: '皮肤伙伴',
     state: {
       idle: '待机中',

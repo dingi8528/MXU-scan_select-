@@ -1,11 +1,10 @@
 import { useAppStore } from '@/stores/appStore';
 import { isLunarSkin, type SkinDecorSlot } from '@/skins/types';
-import { BbDubaiArt } from './BbDubaiArt';
 import './bb-dubai.css';
 
 /**
- * BB 的装饰槽：任务区右侧留白里的立绘、截图空态的月亮、日志页签的月轨。
- * 装饰层按上游约定是 pointer-events:none，不能放交互按钮。
+ * BB 的装饰槽：任务区右下角的月轨印记、截图空态的月亮、日志页签的月轨。
+ * 大的角色立绘已经移到顶部 masthead；装饰层按上游约定是 pointer-events:none。
  */
 export function BbDubaiDecor({ slot }: { slot: SkinDecorSlot }) {
   const skinId = useAppStore((state) => state.skinId);
@@ -20,19 +19,14 @@ export function BbDubaiDecor({ slot }: { slot: SkinDecorSlot }) {
         aria-hidden="true"
       >
         <span className="bb-dubai-stand__orbit" />
-        <BbDubaiArt animated className="bb-dubai-stand__art" />
         <span className="bb-dubai-stand__caption">{purple ? 'BB' : 'CHALDEA'}</span>
       </div>
     );
   }
   if (slot === 'screenshot') {
     return (
-      <span
-        className="skin-decor--screenshot bb-dubai-moon"
-        data-builtin-skin={skinId}
-        aria-hidden="true"
-      >
-        <span />
+      <span className="skin-decor--screenshot" data-builtin-skin={skinId} aria-hidden="true">
+        <span className="bb-dubai-moon" />
       </span>
     );
   }

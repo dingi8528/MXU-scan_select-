@@ -104,6 +104,7 @@ export default {
         agent: 'タスク補助の Agent を起動できませんでした。「実行ログ」をご確認ください。',
       },
     },
+    instanceNav: 'インスタンス',
     regionLabel: 'スキンの仲間',
     state: {
       idle: '待機中',

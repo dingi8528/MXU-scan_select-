@@ -102,6 +102,7 @@ export default {
         agent: '任務助手（Agent）未能啟動。請查看「執行日誌」。',
       },
     },
+    instanceNav: '執行個體導覽',
     regionLabel: '造型夥伴',
     state: {
       idle: '待命中',

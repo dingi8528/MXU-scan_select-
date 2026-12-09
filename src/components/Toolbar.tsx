@@ -1,4 +1,5 @@
 import { getControllerDisplayOptions } from '@/utils/controllerDisplay';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -162,6 +163,7 @@ type AutoConnectPhase = 'idle' | 'searching' | 'connecting' | 'loading_resource'
 
 export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarProps) {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const {
     getActiveInstance,
     currentPage,
@@ -1688,7 +1690,9 @@ export function Toolbar({ showAddPanel, onToggleAddPanel, className }: ToolbarPr
       {/* 右侧执行按钮组 */}
       <div className="flex items-center gap-2 relative">
         {currentPage === 'main' && <BuiltinSkinCompanion />}
-        {skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri() && <BbDubaiEditorShortcut />}
+        {isMobile && skinId === 'bb-dubai-purple' && hasBattleEditor && isTauri() && (
+          <BbDubaiEditorShortcut />
+        )}
         {/* 定时执行按钮和状态气泡 */}
         <ScheduleButton
           enabledCount={instance?.schedulePolicies?.filter((p) => p.enabled).length || 0}
