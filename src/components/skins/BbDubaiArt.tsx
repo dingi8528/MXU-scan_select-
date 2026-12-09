@@ -8,13 +8,7 @@ import { useSkinMotion } from './useSkinMotion';
  * BB 立绘：蓝金款是静态立绘，紫金款在允许动效时循环播放无声 webm。
  * 装饰槽与工具栏头像共用，动效偏好与系统“减少动态效果”都生效。
  */
-export function BbDubaiArt({
-  animated,
-  className,
-}: {
-  animated: boolean;
-  className?: string;
-}) {
+export function BbDubaiArt({ animated, className }: { animated: boolean; className?: string }) {
   const skinId = useAppStore((state) => state.skinId);
   const motionPreferred = useAppStore(
     (state) => state.skinBbDubaiAnimated && !state.skinReducedMotion,

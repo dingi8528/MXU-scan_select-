@@ -14,7 +14,11 @@ export function BbDubaiDecor({ slot }: { slot: SkinDecorSlot }) {
 
   if (slot === 'tasks') {
     return (
-      <div className="skin-decor--tasks bb-dubai-stand" data-builtin-skin={skinId} aria-hidden="true">
+      <div
+        className="skin-decor--tasks bb-dubai-stand"
+        data-builtin-skin={skinId}
+        aria-hidden="true"
+      >
         <span className="bb-dubai-stand__orbit" />
         <BbDubaiArt animated className="bb-dubai-stand__art" />
         <span className="bb-dubai-stand__caption">{purple ? 'BB' : 'CHALDEA'}</span>
@@ -33,7 +37,11 @@ export function BbDubaiDecor({ slot }: { slot: SkinDecorSlot }) {
     );
   }
   return (
-    <span className="skin-decor--logs bb-dubai-log-mark" data-builtin-skin={skinId} aria-hidden="true">
+    <span
+      className="skin-decor--logs bb-dubai-log-mark"
+      data-builtin-skin={skinId}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 32 24" fill="none">
         <path d="M2 22c4-9 10-13 18-15 5-1 8-3 10-5" stroke="currentColor" strokeWidth="1.6" />
         <circle cx="9" cy="9" r="2.6" fill="currentColor" opacity="0.55" />

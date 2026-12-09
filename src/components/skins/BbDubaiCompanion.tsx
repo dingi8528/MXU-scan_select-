@@ -12,13 +12,7 @@ import './bb-dubai.css';
  * BB 在新皮肤架构下的形态：工具栏头像 + 对白气泡（桌面），
  * 设置页预览则是一张带立绘的卡片。旧场景布局已由上游删除。
  */
-export function BbDubaiCompanion({
-  skinId,
-  preview,
-}: {
-  skinId?: LunarSkinId;
-  preview: boolean;
-}) {
+export function BbDubaiCompanion({ skinId, preview }: { skinId?: LunarSkinId; preview: boolean }) {
   const { t } = useTranslation();
   const currentSkinId = useAppStore((state) => state.skinId);
   const { running, status, reduced } = useAppStore(

@@ -16,12 +16,7 @@ import { useAppStore } from '@/stores/appStore';
 import { getAccentInfoList, type AccentColor, type CustomAccent } from '@/themes';
 import { SortableAccentTile } from './SortableAccentTile';
 import { isTauri } from '@/utils/windowUtils';
-import {
-  BUILTIN_SKIN_IDS,
-  isLunarSkin,
-  SKIN_LABEL_KEYS,
-  type BuiltinSkinId,
-} from '@/skins/types';
+import { BUILTIN_SKIN_IDS, isLunarSkin, SKIN_LABEL_KEYS, type BuiltinSkinId } from '@/skins/types';
 import { BuiltinSkinCompanion } from '@/components/skins/BuiltinSkinCompanion';
 import deepseekThumbnail from '@/assets/skins/deepseek.png';
 import naiwaThumbnail from '@/assets/skins/naiwa-idle.webp';
