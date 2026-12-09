@@ -137,6 +137,11 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
   filter: drop-shadow(0 0 12px var(--bb-moon-glow));
 }
 
+/* 视频真正开始播放前先隐藏，只显示静态立绘，避免两层人物叠加。 */
+.bb-dubai-art video[data-playing='false'] {
+  visibility: hidden;
+}
+
 /* 装饰槽：任务列表右侧留白里的立绘，随列表长度自动收缩。 */
 .bb-dubai-stand {
   position: relative;
@@ -637,10 +642,10 @@ html.dark :is(.skin-shell, body)[data-mxu-skin='bb-dubai-purple'] {
 
 .bb-masthead__art {
   position: absolute;
+  top: 0;
   right: clamp(12px, 3.5vw, 64px);
-  bottom: -20px;
-  height: calc(100% + 20px);
-  aspect-ratio: 1 / 1.35;
+  height: 140%;
+  aspect-ratio: 1 / 1.3;
   pointer-events: none;
 }
 
