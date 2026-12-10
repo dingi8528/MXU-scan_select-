@@ -20,7 +20,6 @@ import {
 import { BackgroundOverlay } from '@/components/BackgroundOverlay';
 import { BuiltinSkinShell } from '@/components/skins/BuiltinSkinShell';
 import { BbDubaiMasthead } from '@/components/skins/BbDubaiMasthead';
-import { BbDubaiDialogueProvider } from '@/components/skins/BbDubaiDialogue';
 import { BbDubaiTaskHeading } from '@/components/skins/BbDubaiTaskHeading';
 import { isLunarSkin } from '@/skins/types';
 import { isAllowedSettingsHotkey } from '@/components/FormControls';
@@ -2388,9 +2387,7 @@ function AppContent() {
 export default function App() {
   return (
     <BuiltinSkinShell>
-      <BbDubaiDialogueProvider>
-        <AppContent />
-      </BbDubaiDialogueProvider>
+      <AppContent />
     </BuiltinSkinShell>
   );
 }
