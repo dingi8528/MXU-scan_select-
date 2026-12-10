@@ -201,7 +201,7 @@ export function AppearanceSection({
                   <i />
                   <i />
                 </span>
-                {id === 'gugugaga' && (
+                {(id === 'gugugaga' || isLunarSkin(id)) && (
                   <span className="skin-choice-preview__hero">
                     <span>
                       <i />
@@ -215,7 +215,7 @@ export function AppearanceSection({
                     <span className="skin-choice-preview__row" />
                     <span className="skin-choice-preview__row" />
                     <span className="skin-choice-preview__row" />
-                    {(id === 'deepseek' || id === 'naiwa' || isLunarSkin(id)) && (
+                    {(id === 'deepseek' || id === 'naiwa') && (
                       <img
                         className="skin-choice-preview__sticker"
                         src={SKIN_THUMBNAILS[id]}

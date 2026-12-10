@@ -56,6 +56,6 @@
 | `bb-dubai-portrait.webp` | 蓝金款「迦勒底指挥室」立绘与设置缩略图 |
 | `bb-dubai-trial-portrait.webp` | 紫金款「BB迪拜」静态立绘与设置缩略图 |
 | `bb-dubai-idle.webm` | 紫金款无声循环动效（约 2.9 MB，可用设置里的动效开关关闭） |
-| `moon-orbit.svg` | 装饰槽与预览的月轨背景 |
+| `moon-orbit.svg` | 迦勒底指挥室顶栏的月轨背景 |
 
-皮肤结构见 `src/components/skins/bb-dubai.css` 与 `BbDubaiCompanion` / `BbDubaiDecor`；对白文本在五种语言的 `skin.bbDubaiDialogue` 下。
+皮肤结构见 `src/components/skins/bb-dubai.css` 与 `BbDubaiMasthead`；对白文本在五种语言的 `skin.bbDubaiDialogue` 下。
